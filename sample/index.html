@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3a2a6a">
+  <title>Rutu &amp; Malav · The Garden (design sample)</title>
+  <meta name="description" content="A design sample of the Rutu & Malav wedding website.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Pinyon+Script&family=Italiana&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="gated">
+
+  <button class="chip" id="chip" type="button" aria-label="Hide this note">Design sample · names, dates &amp; venue are placeholders <b>×</b></button>
+
+  <!-- ============ THE HERO: one garden scene, dusk until the gate opens, then dawn ============ -->
+  <header id="home" class="hero">
+    <div class="sky"></div>
+    <div class="sun"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <svg class="scenery" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="gHill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7b1e6"/><stop offset="1" stop-color="#d9cdf0"/></linearGradient>
+        <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9a8"/><stop offset="1" stop-color="#b6c7b4"/></linearGradient>
+        <linearGradient id="gLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7c6f4"/><stop offset=".5" stop-color="#a8b4ee"/><stop offset="1" stop-color="#8e9fe0"/></linearGradient>
+        <radialGradient id="gSunCol"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset=".6" stop-color="#fff6d8" stop-opacity=".25"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path d="M0 250C120 205 230 215 340 245C460 275 560 195 700 190C840 185 940 255 1080 240C1220 225 1330 180 1460 205C1530 218 1580 235 1600 240V330H0Z" fill="url(#gHill1)"/>
+      <path d="M0 290C140 255 270 285 410 270C560 252 650 300 820 288C990 276 1100 240 1260 262C1400 281 1520 275 1600 262V340H0Z" fill="url(#gHill2)" opacity=".85"/>
+      <rect y="300" width="1600" height="300" fill="url(#gLake)"/>
+      <ellipse cx="800" cy="420" rx="130" ry="260" fill="url(#gSunCol)"/>
+      <g stroke="#fff" stroke-linecap="round" opacity=".55" fill="none" id="ripples"></g>
+    </svg>
+    <div class="layer l-far" data-p="0.06"><div id="mFar"></div></div>
+    <div class="layer l-mid" data-p="0.14"><div id="mMid"></div></div>
+    <div class="arch-wrap" data-p="0.03">
+      <div id="archSvg" class="arch"></div>
+      <div class="hero-text" id="heroText">
+        <p class="hello" id="hello">Welcome, friend</p>
+        <p class="eyebrow">The wedding of</p>
+        <h1 class="names"><span>Rutu</span><i>&amp;</i><span>Malav</span></h1>
+        <p class="date">18 · February · 2027</p>
+        <p class="where">Venue · City — to be announced</p>
+        <p class="tag">Two hearts, one very large flower arrangement.</p>
+        <a class="cta" href="#save">Enter the garden <span>↓</span></a>
+        <button class="swap" id="swap" type="button">Not you? Change guest</button>
+      </div>
+    </div>
+    <div class="layer l-near" data-p="0.26"><div id="mNear"></div></div>
+    <div class="layer l-near2" data-p="0.3"><div id="mNear2"></div></div>
+    <div class="dusk" aria-hidden="true"></div>
+  </header>
+
+  <!-- ============ THE GATE ============ -->
+  <section class="gate" id="gate" aria-label="Welcome">
+    <canvas id="flies" aria-hidden="true"></canvas>
+    <div class="gate-card">
+      <div class="step on" data-step="1">
+        <p class="eyebrow">Before we open the garden gate…</p>
+        <h2>What should we call you?</h2>
+        <form id="nameForm" autocomplete="off">
+          <input id="nameIn" type="text" maxlength="24" placeholder="Your name" aria-label="Your name" enterkeyhint="go" autocapitalize="words">
+          <button class="btn" type="submit">Continue</button>
+        </form>
+        <p class="fine">No passwords. We already have enough flower arrangements to manage.</p>
+      </div>
+      <div class="step" data-step="2">
+        <p class="eyebrow">One very important question</p>
+        <h2>How do you know us?</h2>
+        <div class="opts">
+          <button type="button" data-k="rutu">I know Rutu</button>
+          <button type="button" data-k="malav">I know Malav</button>
+          <button type="button" data-k="both">I know both</button>
+        </div>
+        <p class="reply" id="reply" aria-live="polite">&nbsp;</p>
+      </div>
+      <div class="step" data-step="3">
+        <p class="eyebrow">Access granted</p>
+        <h2 id="thereYou">There you are.</h2>
+        <p class="welcome">Welcome to the garden.</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="site">
+
+    <!-- SAVE THE DATE -->
+    <section class="sec save" id="save">
+      <div class="inner two">
+        <div class="art" data-bq="rose" data-seed="5"></div>
+        <div class="copy">
+          <p class="eyebrow">Save the date</p>
+          <h2>The garden is calling.</h2>
+          <p class="bigdate">18 · 02 · 2027</p>
+          <p class="where">Venue · City — to be announced</p>
+          <button class="btn" id="calSave" type="button">Add to calendar +</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" data-div="3"></div>
+
+    <!-- COUNTDOWN -->
+    <section class="sec count" id="count">
+      <p class="eyebrow">Until we say I do</p>
+      <h2>The countdown is officially on.</h2>
+      <div class="rings" id="rings">
+        <div class="ring" data-u="d"><svg viewBox="-110 -110 220 220" aria-hidden="true"></svg><b>000</b><span>Days</span></div>
+        <div class="ring" data-u="h"><svg viewBox="-110 -110 220 220" aria-hidden="true"></svg><b>00</b><span>Hours</span></div>
+        <div class="ring" data-u="m"><svg viewBox="-110 -110 220 220" aria-hidden="true"></svg><b>00</b><span>Minutes</span></div>
+        <div class="ring" data-u="s"><svg viewBox="-110 -110 220 220" aria-hidden="true"></svg><b>00</b><span>Seconds</span></div>
+      </div>
+      <p class="fine">Plenty of time. Absolutely no reason to panic. (Start choosing outfits.)</p>
+    </section>
+
+    <!-- STORY -->
+    <section class="sec story" id="story">
+      <p class="eyebrow">Our story</p>
+      <h2>How the garden grew.</h2>
+      <p class="sub">Swipe sideways. Good things take time to bloom. <em>(Sample text — we'll swap in your real story.)</em></p>
+      <div class="track" id="track"></div>
+      <div class="pager"><button id="prev" type="button" aria-label="Previous chapter">←</button><div class="dots" id="dots"></div><button id="next" type="button" aria-label="Next chapter">→</button></div>
+    </section>
+
+    <div class="divider" data-div="4"></div>
+
+    <!-- EVENTS -->
+    <section class="sec events" id="events">
+      <p class="eyebrow">The celebrations</p>
+      <h2>Three reasons to dress up.</h2>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- VENUE -->
+    <section class="sec venue" id="venue">
+      <div class="inner two rev">
+        <div class="map" id="map"></div>
+        <div class="copy">
+          <p class="eyebrow">The venue</p>
+          <h2>Meet us in the garden.</h2>
+          <p class="vname">Venue name</p>
+          <p class="where">City · State</p>
+          <p class="para">A couple of lines about the place go here — the weather in February, where to park, and the nearest chai. Come hungry. Wear shoes you can dance in.</p>
+          <a class="btn ghost" aria-disabled="true">Open in Maps → <small>(link coming soon)</small></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MADE BY US -->
+    <section class="sec made" id="made">
+      <p class="eyebrow">Made by us</p>
+      <h2>Painted by Rutu. Photographed by Malav.</h2>
+      <div class="wall" id="wall"></div>
+    </section>
+
+    <!-- CLOSING -->
+    <section class="closing" id="closing">
+      <div class="layer-c" id="cMeadow"></div>
+      <div class="note">
+        <p class="eyebrow">Until then</p>
+        <h2 id="seeYou">See you in the garden, friend.</h2>
+        <p class="sig">Rutu <i>&amp;</i> Malav</p>
+        <p class="ps">P.S. The flowers will be photographed. By him. Repeatedly.</p>
+      </div>
+    </section>
+
+    <footer class="foot">A design sample · every flower here is drawn in code · <button id="swap2" type="button">Change guest</button></footer>
+  </main>
+
+  <!-- DOCK -->
+  <nav class="dock" id="dock" aria-label="Sections">
+    <a href="#home" data-s="home">Home</a>
+    <a href="#story" data-s="story">Story</a>
+    <a href="#events" data-s="events">Events</a>
+    <a href="#venue" data-s="venue">Venue</a>
+    <button type="button" id="inviteBtn" class="inv">✉ Your invite</button>
+  </nav>
+
+  <!-- INVITE -->
+  <div class="modal" id="invite" role="dialog" aria-modal="true" aria-label="Your invitation" hidden>
+    <div class="sheet">
+      <button class="x" id="inviteX" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">Your invitation</p>
+      <h2>This one's got your name on it.</h2>
+      <canvas id="inviteCv" width="1080" height="1440"></canvas>
+      <div class="acts">
+        <button class="btn" id="saveInv" type="button">Save my invite ↓</button>
+        <button class="btn ghost" id="calInv" type="button">Add to calendar +</button>
+      </div>
+      <p class="fine">Saved as a high-resolution personalised image.</p>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lb" hidden><button class="x" id="lbX" type="button" aria-label="Close">×</button><img id="lbImg" alt=""><p id="lbCap"></p></div>
+
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <script src="flora.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
