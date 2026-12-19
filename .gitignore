@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.vercel/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+.claude/quality/.state/
+.claude/settings.local.json
+site/.demo-links.json

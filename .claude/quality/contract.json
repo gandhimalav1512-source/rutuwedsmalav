@@ -1,0 +1,114 @@
+{
+  "about": "What the site must expose so the browser checks can test it. The checks are the spec; the site is built to match.",
+  "port": 4317,
+  "install": [
+    "npm",
+    "ci"
+  ],
+  "build": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "start": [
+    "npm",
+    "run",
+    "start",
+    "--",
+    "-p",
+    "{port}"
+  ],
+  "test": [
+    "npm",
+    "run",
+    "test",
+    "--",
+    "--reporter=json",
+    "--outputFile={out}"
+  ],
+  "testNote": "Vitest. Each required test (required-tests.json) must have its ID in the test name, run, and pass. Skipped or todo tests count as failures.",
+  "env": {
+    "DATA_MODE": "demo",
+    "NODE_ENV": "production"
+  },
+  "demoLinks": "site/.demo-links.json",
+  "routes": {
+    "card": "/",
+    "invite": "/i",
+    "story": "/story",
+    "trivia": "/trivia"
+  },
+  "exchangeEndpoint": "/api/session",
+  "englishNames": "Rutu & Malav",
+  "events": {
+    "RM001": [
+      "Sangeet",
+      "Wedding",
+      "Reception"
+    ],
+    "RM002": [
+      "Wedding"
+    ],
+    "RM003": [
+      "Wedding",
+      "Reception"
+    ],
+    "RM004": [
+      "Sangeet",
+      "Wedding"
+    ]
+  },
+  "salutations": {
+    "RM001": "Dear Mehta family,",
+    "RM002": "Dear Mira,",
+    "RM003": "Dear Anya and Dev,",
+    "RM004": "Dear Shah family,"
+  },
+  "mustNotLeakInto": {
+    "RM002": [
+      "Sangeet",
+      "Reception",
+      "Mehta",
+      "Anya",
+      "Shah",
+      "RM001",
+      "RM003",
+      "RM004"
+    ]
+  },
+  "timing": {
+    "holdMinMs": 1400,
+    "holdMaxMs": 2400,
+    "fadeMinMs": 500,
+    "fadeMaxMs": 1200,
+    "contentReadyMs": 1500
+  },
+  "perf": {
+    "lcpMs": 2500,
+    "cls": 0.1,
+    "inpMs": 200
+  },
+  "testids": {
+    "names": "h1 heading holding both name lines",
+    "names-gu": "Gujarati names, lang=gu",
+    "names-en": "English names, lang=en",
+    "salutation": "verbatim salutation",
+    "welcome": "short welcome line",
+    "when-where": "dates and city that apply",
+    "event-row": "one per invited function (more than one event)",
+    "event-action": "button or link inside each event row",
+    "single-event-action": "the 'View wedding details' action when only one event",
+    "event-detail": "the opened event view",
+    "nav": "small text navigation",
+    "pause-flowers": "persistent motion control",
+    "demo-banner": "visible label while DATA_MODE=demo",
+    "invalid-link": "gentle message for a bad link",
+    "retry": "retry button after a network failure"
+  },
+  "attributes": {
+    "data-petal": "each loose petal or drifting blossom",
+    "data-art": "branch | bud | blossom | iris | cereus | wash",
+    "data-role": "date | time | address on practical text",
+    "html[data-motion]": "on | paused | reduced | calm"
+  }
+}
