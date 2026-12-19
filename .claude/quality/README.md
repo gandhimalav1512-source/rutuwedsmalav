@@ -11,6 +11,7 @@
 | Claude tries to finish a turn | The whole gate runs: file rules, required tests, a real build, and browser checks on a simulated phone | No while anything fails. After 8 attempts at the *same* failure the turn may end, with a warning, so a problem that needs you cannot loop forever |
 | Anyone pushes the invitation to `main` (going live) | The **launch** gate runs: everything must pass, nothing may be "not built yet", and every box in `SIGNOFF.md` must be ticked by you on github.com | Blocked if anything fails; if it passes, a person still has to approve |
 | Production deploy, DNS, database, messaging guests, GitHub merges | Asks first; production deploys also need the launch gate | Only with approval |
+| Updating the open sample address `rutuwedsmalav-invitation.vercel.app` (you agreed to it on 19 Dec 2026) | Allowed only as one plain `vercel deploy --prod` from `site/`, linked to that project, with `DATA_MODE=demo` (fictional guests). The file checks must pass. Domains, aliases and DNS still need the launch gate | Only with approval; never touches rutuwedsmalav.com |
 
 ## Statuses
 

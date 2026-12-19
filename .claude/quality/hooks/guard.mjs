@@ -4,13 +4,15 @@
 // deny  - switching hooks off or skipping them (--no-verify, core.hooksPath, HUSKY=0, disableAllHooks)
 // deny  - pushing the invitation to main, or deploying to production, while the launch gate fails
 // ask   - pushing to main / production deploys when the gate passes (a person still approves going live)
+// ask   - updating the open sample address (fictional guests only) when the dev checks pass
 // ask   - previews, database changes, GitHub merges, messaging APIs and DNS (paid, live or guest-facing)
 // ask   - changing the gate itself
 // This is a guardrail, not a lock: someone determined at a terminal can get round any hook.
+import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { readInput, emit, absPath, isGateFile, SIGNOFF } from './common.mjs';
-import { ROOT } from '../lib.mjs';
+import { ROOT, SITE } from '../lib.mjs';
 
 const decide = (permissionDecision, permissionDecisionReason) =>
   emit({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason } });
@@ -35,11 +37,55 @@ function git(args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
-async function launchGate(what) {
+async function launchGate(what, note = '') {
   const { runGate, summarize } = await import('../gate.mjs');
   const g = await runGate({ mode: 'launch' });
-  if (g.counts.fail) deny(`${what} is blocked: the launch gate is not passing.\n\n${summarize(g, { maxDetails: 4 })}`);
+  if (g.counts.fail) deny(`${what} is blocked: the launch gate is not passing.${note ? ` (Not treated as a sample update: ${note}.)` : ''}\n\n${summarize(g, { maxDetails: 4 })}`);
   return g;
+}
+
+// The open sample address. Rutu & Malav asked for it on 19 Dec 2026: "I want a main address open
+// to everyone. I'm ok with it." It is the Vercel project below, serving only the fictional demo
+// guests, and it is never rutuwedsmalav.com: domains, aliases, DNS, promote, redeploy and rollback
+// stay behind the launch gate, and rutuwedsmalav.com's DNS points at GitHub Pages, not Vercel.
+const SAMPLE = { project: 'rutuwedsmalav-invitation', address: 'rutuwedsmalav-invitation.vercel.app' };
+const SAMPLE_ENV = new Set(['DATA_MODE=demo', 'NEXT_TELEMETRY_DISABLED=1']);
+
+// true when the command is exactly "update the sample", else the reason it is not.
+function sampleDeploy(cmd) {
+  if (/[`'"\\\n]|\$|<\(/.test(cmd)) return 'it uses quotes, variables, substitutions or several lines, so the guard cannot tell what it deploys';
+  if (/\bpromote\b|\balias\b|\bdomains?\b|\bdns\b|\bredeploy\b|\brollback\b|--target\b/.test(cmd)) return 'it changes domains, aliases or which build is live';
+  let dir = cwd, deploys = 0, prod = false, demo = false;
+  for (const raw of cmd.split(/&&|\|\||;|\|/)) {
+    const t = raw.replace(/\s\d?>>?\s*(&\d|\S+)/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!t.length) continue;
+    if (t[0] === 'cd') { if (t.length !== 2 || t[1].startsWith('~') || t[1] === '-') return 'it changes folder in a way the guard cannot follow'; dir = path.resolve(dir, t[1]); continue; }
+    if (['echo', 'tail', 'head', 'true'].includes(t[0]) && !t.some(x => /vercel/i.test(x))) continue;
+    let i;
+    if (t[0] === 'npx' && /^vercel@\d+\.\d+\.\d+$/.test(t[1] || '')) i = 2;
+    else if (/(^|\/)vercel$/.test(t[0])) i = 1;
+    else return `"${t[0]}" is not part of a plain sample deploy`;
+    if (t[i] !== 'deploy') return 'only "vercel deploy --prod" can update the sample address';
+    deploys++;
+    for (i++; i < t.length; i++) {
+      let [a, v] = t[i].startsWith('--') && t[i].includes('=') ? [t[i].slice(0, t[i].indexOf('=')), t[i].slice(t[i].indexOf('=') + 1)] : [t[i], undefined];
+      if (a === '--prod') prod = true;
+      else if (a === '--yes' || a === '-y') {}
+      else if (a === '--token' || a === '-t') { if (v === undefined) i++; }
+      else if (['--env', '-e', '--build-env', '-b'].includes(a)) {
+        if (v === undefined) v = t[++i];
+        if (!SAMPLE_ENV.has(v)) return `${a} ${v ?? ''} is not allowed (only ${[...SAMPLE_ENV].join(' and ')})`;
+        if (v === 'DATA_MODE=demo' && (a === '--env' || a === '-e')) demo = true;
+      } else return `${a} is not allowed when updating the sample address`;
+    }
+  }
+  if (deploys !== 1 || !prod) return 'it is not a single "vercel deploy --prod"';
+  if (!demo) return 'it does not set --env DATA_MODE=demo, so the fictional guests are not guaranteed';
+  if (path.resolve(dir) !== path.resolve(SITE)) return `it deploys from ${dir}, not ${SITE}`;
+  let linked = null;
+  try { linked = JSON.parse(fs.readFileSync(path.join(SITE, '.vercel', 'project.json'), 'utf8')).projectName; } catch {}
+  if (linked !== SAMPLE.project) return `site/ is linked to ${linked ? `"${linked}"` : 'no Vercel project'}, not "${SAMPLE.project}"`;
+  return true;
 }
 
 async function bashGuard(cmd) {
@@ -92,8 +138,18 @@ async function bashGuard(cmd) {
   }
 
   // 5. hosting, database, GitHub writes, messaging, DNS
-  if (/\bvercel\b[^;&|]*(--prod\b|\bpromote\b|\balias\b|\bdomains?\b|\bdns\b|\bredeploy\b)/.test(cmd)) {
-    await launchGate('A production deployment');
+  // The second test catches the CLI run through a variable ("V=…/vercel && $V deploy --prod").
+  const LIVE = '--prod\\b|--target\\b|\\bpromote\\b|\\balias\\b|\\bdomains?\\b|\\bdns\\b|\\bredeploy\\b|\\brollback\\b';
+  if (new RegExp(`\\bvercel\\b[^;&|]*(${LIVE})`).test(cmd)
+    || (/\bvercel\b/.test(cmd) && /\s--prod\b|\$\{?\w+\}?\s+(promote|alias|domains?|dns|redeploy|rollback)\b/.test(cmd))) {
+    const sample = sampleDeploy(cmd);
+    if (sample === true) {
+      const { runGate, summarize } = await import('../gate.mjs');
+      const g = await runGate({ mode: 'dev', staticOnly: true });
+      if (g.counts.fail) deny(`Fix the failing checks before updating the open sample address:\n\n${summarize(g, { maxDetails: 4 })}`);
+      ask(`This updates the open sample address ${SAMPLE.address} with the fictional guests only. rutuwedsmalav.com is not touched. Rutu & Malav agreed to an open sample on 19 Dec 2026.`);
+    }
+    await launchGate('A production deployment', sample);
     ask('The launch gate passes. This changes the live production deployment or domain. Approve only if Rutu & Malav asked for it now.');
   }
   if (/\bvercel\b(\s|$)/.test(cmd) && !/\bvercel\s+(--version|-v|help|--help|whoami|ls|list|inspect|logs|env\s+ls)\b/.test(cmd)) ask('This talks to Vercel (a preview deployment or account change). Rutu & Malav approve paid services and anything public.');

@@ -285,6 +285,22 @@ ok(decision(g1('git add .claude/settings.json')) !== 'deny', 'guard lets the set
 ok(decision(g1('QUALITY_SITE=/tmp/x git push origin main')) === 'deny', 'guard denies pointing the gate at another folder');
 ok(decision(g1('npx vercel --prod')) === 'deny', 'guard denies a production deploy while the launch gate fails');
 ok(decision(g1('vercel deploy')) === 'ask', 'guard asks before a Vercel preview');
+// the open sample address: fictional guests only, from site/, linked to the sample project
+const reasonOf = h => h.out?.hookSpecificOutput?.permissionDecisionReason || '';
+const CLI = '/opt/vc/node_modules/.bin/vercel';
+const sampleCmd = `cd ${GOOD} && ${CLI} deploy --prod --yes --token t --env DATA_MODE=demo --build-env DATA_MODE=demo > out.json 2> err.txt`;
+put(GOOD, '.vercel/project.json', JSON.stringify({ projectId: 'prj_x', orgId: 'team_x', projectName: 'rutuwedsmalav-invitation' }));
+h = g1(sampleCmd);
+ok(decision(h) === 'ask' && /open sample address/.test(reasonOf(h)), 'guard asks before updating the open sample address with fictional guests');
+ok(decision(g1(`cd ${GOOD} && npx vercel@68.6.0 deploy --prod --env=DATA_MODE=demo`)) === 'ask', 'guard accepts a pinned npx CLI for the sample');
+ok(decision(g1(`cd ${GOOD} && ${CLI} deploy --prod --yes`)) === 'deny', 'guard denies a sample update without DATA_MODE=demo');
+ok(decision(g1(`cd ${GOOD} && ${CLI} deploy --prod --env DATA_MODE=demo --env DATA_MODE=production`)) === 'deny', 'guard denies a sample update carrying real-data settings');
+ok(decision(g1(`V=${CLI} && cd ${GOOD} && $V deploy --prod --env DATA_MODE=demo`)) === 'deny', 'guard denies a production deploy hidden behind a variable');
+ok(decision(g1(`${CLI} deploy --prod --env DATA_MODE=demo`)) === 'deny', 'guard denies a sample update from outside site/');
+ok(decision(g1(`cd ${GOOD} && ${CLI} alias set x.vercel.app rutuwedsmalav.com`)) === 'deny', 'guard denies pointing a domain at a deployment');
+put(GOOD, '.vercel/project.json', JSON.stringify({ projectName: 'something-else' }));
+ok(decision(g1(sampleCmd)) === 'deny', 'guard denies a --prod deploy to any other Vercel project');
+fs.rmSync(path.join(GOOD, '.vercel'), { recursive: true, force: true });
 ok(decision(g1('supabase db push')) === 'ask', 'guard asks before changing a hosted database');
 ok(decision(g1('gh pr merge 3 --merge')) === 'ask', 'guard asks before merging on GitHub');
 ok(decision(g1('gh api -X PUT repos/o/r/pulls/3/merge')) === 'ask', 'guard asks before GitHub API writes');
