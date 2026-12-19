@@ -214,7 +214,8 @@ export function Invitation({ sample }: { sample: boolean }) {
 function Gentle({ kind }: { kind: 'invalid' | 'none' | 'slow' }) {
   const text = {
     invalid: 'This invitation link is no longer active, or it was copied only in part.',
-    none: 'Please open the personal invitation we sent you.',
+    // Usually someone forwarded the page after opening it: the address bar no longer holds the link.
+    none: 'Please open the personal invitation link we sent you. A link copied from the address bar, or shared after opening, leaves out its private part.',
     slow: 'Too many links were tried from this connection. Please wait a few minutes and open your link again.',
   }[kind];
   return (

@@ -1,7 +1,7 @@
 import type { InvitationView } from '@/lib/types';
 
 // "Dear Mehta family, / We are pleased to invite you to the wedding of" sits directly above the
-// names, in a slot of fixed height, so the names never move when the greeting arrives.
+// names, in a slot of reserved height, so the names do not move when the greeting arrives.
 // A greeting longer than a line or two steps down a size so it stays clear of the branch.
 export function Address({ view }: { view: InvitationView | null }) {
   return (

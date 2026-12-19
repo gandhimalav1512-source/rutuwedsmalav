@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { navTarget } from '../navTarget';
 
 const ITEMS = [
   { key: 'home', label: 'Home' },
@@ -10,7 +11,9 @@ const ITEMS = [
 
 const behavior = (): ScrollBehavior => (document.documentElement.getAttribute('data-motion') === 'reduced' ? 'instant' : 'smooth');
 
-function go(key: string) {
+function go(want: string) {
+  const present = new Set([...document.querySelectorAll<HTMLElement>('[data-nav]')].map(n => n.dataset.nav!));
+  const key = navTarget(want, present);
   const el = document.querySelector(`[data-nav="${key}"]`);
   if (key === 'home') window.scrollTo({ top: 0, behavior: behavior() });
   else el?.scrollIntoView({ behavior: behavior(), block: 'start' });

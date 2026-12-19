@@ -41,6 +41,18 @@ describe('calendar files and times', () => {
     expect(calendarFile(request('/api/calendar/wedding.ics', { method: 'GET' }), 'wedding.ics').status).toBe(404);
   });
 
+  it('a forwarded calendar link explains how to get the entry, and still gives nothing away', async () => {
+    const res = calendarFile(request('/api/calendar/wedding.ics', { method: 'GET' }), 'wedding.ics');
+    expect(res.status).toBe(404);
+    expect(res.headers.get('content-type')).toMatch(/text\/html/);
+    const page = await res.text();
+    expect(page).toContain('Calendar entries open only from your own invitation link.');
+    for (const w of ['Wedding', 'Evara', 'February', 'Sangeet']) expect(page).not.toContain(w);
+    // A file this guest may not see reads exactly like one that does not exist.
+    const other = calendarFile(request('/api/calendar/nothing.ics', { method: 'GET' }), 'nothing.ics');
+    expect(await other.text()).toBe(page);
+  });
+
   it('T-MIDNIGHT-CROSSING: events that run past midnight are handled in the venue time zone', () => {
     // End times are stored as local times; an end on the clock before the start means the next day.
     const crossing: EventDef = { code: 'late', name: 'Late', start: '2027-02-17T22:00', end: '2027-02-17T01:30', venue: null, about: null };

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { exchange } from '@/server/handlers';
-import { cardLines, saveTarget } from '@/app/i/saveImage';
+import { cardLines, cardHeight, saveTarget } from '@/app/i/saveImage';
 import type { InvitationView } from '@/lib/types';
 import { freshStore, request } from './helpers';
 
@@ -36,11 +36,27 @@ describe('T-SAVE-IMAGE-PERMITTED: the saved invitation image holds only the gues
     expect(lines.events[1].venue).toBe('Evara Greens');
   });
 
-  it('shares only where the browser can share files, and downloads everywhere else', () => {
+  it('uses the share sheet only on iPhone and iPad (where it offers Save Image), and downloads everywhere else', () => {
+    const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15', maxTouchPoints: 5, platform: 'iPhone' };
+    const ipad = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', maxTouchPoints: 5, platform: 'MacIntel' };
+    const android = { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36', maxTouchPoints: 5, platform: 'Linux armv81' };
+    const windows = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36', maxTouchPoints: 0, platform: 'Win32' };
+    const can = { canShare: () => true };
+    expect(saveTarget({ ...iphone, ...can }, file)).toBe('share');
+    expect(saveTarget({ ...ipad, ...can }, file)).toBe('share');
+    expect(saveTarget({ ...android, ...can }, file)).toBe('download');
+    expect(saveTarget({ ...windows, ...can }, file)).toBe('download');
+    expect(saveTarget({ ...iphone, canShare: () => false }, file)).toBe('download');
+    expect(saveTarget({ ...iphone, canShare: () => { throw new Error('no'); } }, file)).toBe('download');
     expect(saveTarget(null, file)).toBe('download');
     expect(saveTarget({}, file)).toBe('download');
-    expect(saveTarget({ canShare: () => false }, file)).toBe('download');
-    expect(saveTarget({ canShare: () => true }, file)).toBe('share');
-    expect(saveTarget({ canShare: () => { throw new Error('no'); } }, file)).toBe('download');
+  });
+
+  it('grows the picture instead of shrinking its words: four functions and a long greeting keep full-size type', () => {
+    expect(cardHeight({ salutationLines: 1, welcomeLines: 1, whenWhereLines: 1, events: 1 })).toBe(1350);
+    const four = cardHeight({ salutationLines: 1, welcomeLines: 1, whenWhereLines: 1, events: 4 });
+    const fourLong = cardHeight({ salutationLines: 4, welcomeLines: 1, whenWhereLines: 1, events: 4 });
+    expect(four).toBeGreaterThan(1350);
+    expect(fourLong).toBe(four + 3 * 66);
   });
 });

@@ -292,7 +292,8 @@ button { font-family: 'Source Sans 3', sans-serif; }
 .has-bar .hero { padding-bottom: 132px; }
 
 /* "Dear Mehta family, / We are pleased to invite you to the wedding of" sits in a slot of
-   fixed height, bottom-aligned, so the names below it never move when the greeting arrives.
+   reserved height, bottom-aligned, so the names below it do not move when the greeting arrives.
+   A greeting too long for the slot (or at 200% zoom) pushes the names down rather than off the top.
    Type steps down by role: the names largest, the guest's name next, the lead-in line smallest. */
 .address {
   display: flex;
@@ -300,7 +301,7 @@ button { font-family: 'Source Sans 3', sans-serif; }
   justify-content: flex-end;
   align-items: center;
   width: 100%;
-  height: 150px;
+  min-height: 150px;
   margin-bottom: clamp(12px, 2.4svh, 24px);
 }
 .address > * { animation: party-in 420ms ease-out both; }
