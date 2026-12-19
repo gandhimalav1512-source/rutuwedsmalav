@@ -1,0 +1,16 @@
+{
+  "about": "Draft list for guests coming from outside Ahmedabad, checked on 19 Dec 2026 against Google Maps listings, the city heritage site, Gujarat Tourism and Wikipedia. No opening hours or prices are stated on the page; it asks guests to check timings on Google Maps. Places are offered in the order listed, for the free part of each day only. Needs Rutu and Malav's approval before launch.",
+  "items": [
+    { "status": "draft", "name": "Sabarmati Ashram", "area": "Ashram Road", "slots": ["Morning", "Afternoon"], "text": "Gandhi lived here from 1917 to 1930 and set out on the Salt March from here." },
+    { "status": "draft", "name": "Adalaj Stepwell", "area": "Adalaj, about 18 km north", "slots": ["Morning", "Afternoon"], "text": "Five storeys of carved sandstone stepping down to water." },
+    { "status": "draft", "name": "Sidi Saiyyed Mosque", "area": "Lal Darwaja", "slots": ["Morning", "Afternoon"], "text": "Its carved stone tree-of-life window, finished in 1573, is the city's unofficial emblem." },
+    { "status": "draft", "name": "Sabarmati Riverfront and Atal Bridge", "area": "Ellisbridge", "slots": ["Evening", "Afternoon"], "text": "A kite-shaped footbridge across the Sabarmati, best as the lights come on." },
+    { "status": "draft", "name": "Calico Museum of Textiles", "area": "Shahibaug", "slots": ["Morning", "Afternoon"], "text": "Centuries of Indian textiles in the Sarabhai family house. Guided visits are by advance booking only." },
+    { "status": "draft", "name": "Sarkhej Roza", "area": "Makarba", "slots": ["Afternoon", "Morning"], "text": "A quiet 15th-century mosque and tomb complex beside a stepped tank." },
+    { "status": "draft", "name": "Kankaria Lake", "area": "Maninagar", "slots": ["Evening", "Afternoon"], "text": "A 15th-century lake with a long promenade, busy and cheerful in the evening." },
+    { "status": "draft", "name": "Hutheesing Jain Temple", "area": "Shahibaug Road", "slots": ["Morning"], "text": "A Jain temple built in 1848, carved in white marble." },
+    { "status": "draft", "name": "Agashiye, House of MG", "area": "Lal Darwaja", "slots": ["Evening", "Afternoon"], "text": "Gujarati thali on the rooftop of a 1924 heritage house. Book a table ahead." },
+    { "status": "draft", "name": "Law Garden and Happy Street", "area": "Ellisbridge", "slots": ["Evening"], "text": "Evening stalls of mirror-work and chaniya choli, with a food street beside them." },
+    { "status": "draft", "name": "Swaminarayan Akshardham", "area": "Gandhinagar", "slots": ["Evening"], "text": "A carved temple in Gandhinagar with a water show after sunset. Phones stay in the cloakroom." }
+  ]
+}

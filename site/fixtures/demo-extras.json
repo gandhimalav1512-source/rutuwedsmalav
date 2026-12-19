@@ -1,6 +1,8 @@
 {
-  "about": "Fictional additions to the demo CSV: the Mehndi Carnival is not a column in the brief's example, so RM001 is granted it here, and TEST-LONG checks a very long salutation at 320px and 200% zoom.",
+  "about": "Fictional additions to the demo CSV: which guests get the full invitation (tiers) and come from outside Ahmedabad (visiting); the Mehndi Carnival is not a column in the brief's example, so RM001 is granted it here, and TEST-LONG checks a very long salutation at 320px and 200% zoom.",
   "grants": [{ "invite_id": "RM001", "event": "mehndi", "places": 4 }],
+  "tiers": { "RM001": "full", "RM002": "full", "RM003": "invite", "RM004": "invite", "TEST-LONG": "full" },
+  "visiting": { "RM001": true, "RM002": false, "RM003": true, "RM004": false, "TEST-LONG": true },
   "invitations": [
     {
       "invite_id": "TEST-LONG",

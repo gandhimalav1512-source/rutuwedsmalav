@@ -25,7 +25,7 @@ describe('link exchange and party isolation', () => {
     expect(view.ok).toBe(true);
     expect(view.salutation).toBe('Dear Mira,');
     expect(view.events.map((e: { name: string }) => e.name)).toEqual(['Wedding']);
-    expect(view.single).toBe('View wedding details');
+    expect(view.venues.map((v: { name: string }) => v.name)).toEqual(['Evara Greens']);
     for (const w of LEAKS_FOR_RM002) expect(body, `exchange leaks "${w}"`).not.toContain(w);
 
     const again = await currentView(request('/api/view', { cookie }));

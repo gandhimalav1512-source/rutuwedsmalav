@@ -3,8 +3,8 @@ import { initialState, newLink, revalidate, settle } from '@/app/i/controller';
 import type { InvitationView } from '@/lib/types';
 
 const view = (salutation: string): InvitationView => ({
-  ok: true, salutation, welcome: 'We invite you all to celebrate our wedding with us.', note: null,
-  whenWhere: '16–18 February 2027 · Ahmedabad', events: [], single: null, today: null, sample: true,
+  ok: true, experience: 'invite', name: salutation.replace(/^Dear |,$/g, ''), salutation, welcome: 'We invite you all to celebrate our wedding with us.', note: null,
+  whenWhere: '16–18 February 2027 · Ahmedabad', events: [], venues: [], today: null, full: null, visit: null, sample: true,
 });
 
 describe('invitation page state', () => {

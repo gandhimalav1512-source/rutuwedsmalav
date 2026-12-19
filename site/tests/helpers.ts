@@ -4,10 +4,10 @@ import { resetLimits } from '@/server/guard';
 
 // Fictional demo parties only (same IDs and salutations as fixtures/demo-invitations.csv).
 const PARTIES: Array<Omit<Invitation, 'linkVersion' | 'linkDigest' | 'revoked'>> = [
-  { id: 'RM001', salutation: 'Dear Mehta family,', partySize: 4, note: '', grants: { reception: 4, mehndi: 4, sangeet: 4, wedding: 4 } },
-  { id: 'RM002', salutation: 'Dear Mira,', partySize: 1, note: '', grants: { wedding: 1 } },
-  { id: 'RM003', salutation: 'Dear Anya and Dev,', partySize: 2, note: '', grants: { reception: 2, wedding: 2 } },
-  { id: 'RM004', salutation: 'Dear Shah family,', partySize: 4, note: '', grants: { sangeet: 2, wedding: 4 } },
+  { id: 'RM001', salutation: 'Dear Mehta family,', partySize: 4, note: '', grants: { reception: 4, mehndi: 4, sangeet: 4, wedding: 4 }, experience: 'full', visiting: true },
+  { id: 'RM002', salutation: 'Dear Mira,', partySize: 1, note: '', grants: { wedding: 1 }, experience: 'full', visiting: false },
+  { id: 'RM003', salutation: 'Dear Anya and Dev,', partySize: 2, note: '', grants: { reception: 2, wedding: 2 }, experience: 'invite', visiting: true },
+  { id: 'RM004', salutation: 'Dear Shah family,', partySize: 4, note: '', grants: { sangeet: 2, wedding: 4 }, experience: 'invite', visiting: false },
 ];
 
 export const HOST = 'rutuwedsmalav.test';

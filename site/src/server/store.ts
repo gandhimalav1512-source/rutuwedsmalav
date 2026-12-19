@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import itinerary from '../../fixtures/events.json';
 import { digestSecret, newLinkSecret } from './links';
 
-export type Venue = { name: string; address: string; map: string; confirmed: boolean };
+export type Venue = { name: string; address: string; map: string; placeId?: string; confirmed: boolean };
 export type EventDef = {
   code: string;
   name: string;
@@ -21,6 +21,10 @@ export type Invitation = {
   partySize: number;
   note: string;
   grants: Record<string, number>;
+  // "full" gets the whole invitation (story, guide, countdown); anything else is invite-only.
+  experience?: 'full' | 'invite';
+  // Coming from outside Ahmedabad: gets "Your days in Ahmedabad".
+  visiting?: boolean;
   linkVersion: number;
   linkDigest: string | null;
   revoked: boolean;

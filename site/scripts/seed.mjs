@@ -54,6 +54,11 @@ for (const g of extras.grants) invitations.find(x => x.id === g.invite_id).grant
 for (const x of extras.invitations) {
   invitations.push({ id: x.invite_id, salutation: x.salutation, partySize: x.party_size, note: x.personal_note || '', grants: x.grants, linkKey: x.linkKey });
 }
+// Demo only: which fictional guests get the full invitation, and which come from outside Ahmedabad.
+for (const inv of invitations) {
+  inv.experience = extras.tiers?.[inv.id] === 'full' ? 'full' : 'invite';
+  inv.visiting = extras.visiting?.[inv.id] === true;
+}
 for (const inv of invitations) {
   const secret = randomBytes(32).toString('base64url');
   inv.linkVersion = 1;

@@ -1,9 +1,10 @@
 {
   "about": "Placeholders until our separate interviews. Nothing here is a real memory; every fact needs Rutu and Malav's approval before launch.",
   "items": [
-    { "status": "fixture", "voice": "Rutu", "text": "Rutu's first detail about Malav will go here, in her own words." },
-    { "status": "fixture", "voice": "Malav", "text": "Malav's memory of the same moment sits beside hers." },
-    { "status": "fixture", "voice": "We", "text": "Then the two voices become “we”: the little habit that became ours." },
-    { "status": "fixture", "voice": "We", "final": true, "text": "Our one line, in our own words, opens with the cereus." }
+    { "status": "fixture", "label": "Chapter one", "heading": "Your words here", "text": "This passage comes from a short interview with each of us.", "art": "twig" },
+    { "status": "fixture", "label": "Chapter two", "heading": "A second moment", "text": "Rutu's side of it, in her own words.", "art": "blossom" },
+    { "status": "fixture", "label": "Chapter three", "heading": "A third moment", "text": "Malav's side of the same moment.", "art": "branch-left" },
+    { "status": "fixture", "label": "Chapter four", "heading": "A fourth moment", "text": "The small habit that became ours.", "art": "branch-right" },
+    { "status": "fixture", "label": "Chapter five", "heading": "Our one line", "text": "The line we would like you to remember, written by us.", "art": "cereus" }
   ]
 }

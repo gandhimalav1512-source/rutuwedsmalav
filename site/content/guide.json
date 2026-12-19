@@ -1,0 +1,12 @@
+{
+  "about": "Draft Ahmedabad survival guide for full invitations. Needs Rutu and Malav's approval before launch.",
+  "items": [
+    { "status": "draft", "kind": "phrase", "gu": "કેમ છો?", "say": "Kem cho?", "means": "How are you?" },
+    { "status": "draft", "kind": "phrase", "gu": "મજામાં", "say": "Majama", "means": "All good" },
+    { "status": "draft", "kind": "phrase", "gu": "જમવા ચાલો", "say": "Jamva chalo", "means": "Let's eat" },
+    { "status": "draft", "kind": "phrase", "gu": "આવજો", "say": "Aavjo", "means": "Goodbye, come again" },
+    { "status": "draft", "kind": "rule", "title": "February", "text": "Warm afternoons, cool nights. Bring a light shawl for the evenings." },
+    { "status": "draft", "kind": "rule", "title": "The food", "text": "Everything is a little sweet. This is not a mistake." },
+    { "status": "draft", "kind": "rule", "title": "The dhol", "text": "When it starts, you dance. Resistance has never worked." }
+  ]
+}

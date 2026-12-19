@@ -1,5 +1,5 @@
 {
-  "about": "The real itinerary from Malav (19 Dec 2026). Venue addresses were looked up and still need confirming with each venue, along with the exact entrance pin. Open-ended events get a 4-hour calendar slot only so calendar apps accept them.",
+  "about": "The real itinerary from Malav (19 Dec 2026). Venue names, addresses and place IDs come from each venue's Google Maps listing (checked 19 Dec 2026); 'confirmed' means the address matches that listing. The exact entrance pin is still worth confirming with each venue. Open-ended events get a 4-hour calendar slot only so calendar apps accept them.",
   "timeZone": "Asia/Kolkata",
   "city": "Ahmedabad",
   "events": [
@@ -10,9 +10,10 @@
       "end": null,
       "venue": {
         "name": "@Mango",
-        "address": "Opposite PRL Colony, Sindhu Bhavan Road, Bodakdev, Ahmedabad, Gujarat 380054",
-        "map": "@Mango, Sindhu Bhavan Road, Bodakdev, Ahmedabad",
-        "confirmed": false
+        "address": "Near Sindhu Bhavan Road, PRL Colony, Bodakdev, Ahmedabad, Gujarat 380059",
+        "map": "@Mango, Near Sindhu Bhavan Road, PRL Colony, Bodakdev, Ahmedabad, Gujarat 380059",
+        "placeId": "ChIJBT41nUObXjkRLYI_U7C5hrc",
+        "confirmed": true
       },
       "about": null
     },
@@ -24,8 +25,9 @@
       "venue": {
         "name": "The Primo by Mann & Salwa",
         "address": "Ambli Road, behind Dev Petrol Pump, near Kali Bari Temple, Ambli, Ahmedabad, Gujarat 380058",
-        "map": "The Primo by Mann and Salwa, Ambli Road, Ahmedabad",
-        "confirmed": false
+        "map": "The Primo by Mann & Salwa, Ambli Road, behind Dev Petrol Pump, near Kali Bari Temple, Ambli, Ahmedabad, Gujarat 380058",
+        "placeId": "ChIJLYSIfwCbXjkRSeX1MY2GDeM",
+        "confirmed": true
       },
       "about": "A fun, colourful event to put henna on hands, with traditional dhol and dancing."
     },
@@ -44,9 +46,10 @@
       "end": null,
       "venue": {
         "name": "Evara Greens",
-        "address": "Sindhu Bhavan Marg, Thaltej, Ahmedabad, Gujarat",
-        "map": "Evara Greens Party Lawns, Sindhu Bhavan Marg, Thaltej, Ahmedabad",
-        "confirmed": false
+        "address": "Off Sindhu Bhavan Marg, PRL Colony, Thaltej, Ahmedabad, Gujarat 380059",
+        "map": "Evara Greens, Off Sindhu Bhavan Marg, PRL Colony, Thaltej, Ahmedabad, Gujarat 380059",
+        "placeId": "ChIJae1DpOSbXjkRpBiRoStwwHc",
+        "confirmed": true
       },
       "about": "A big fat Gujarati wedding."
     }
