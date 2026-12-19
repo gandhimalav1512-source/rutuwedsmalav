@@ -19,7 +19,12 @@ export function readCookie(req: Request, name: string): string | null {
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
-    if (part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (part.slice(0, i).trim() !== name) continue;
+    try {
+      return decodeURIComponent(part.slice(i + 1).trim());
+    } catch {
+      return null;
+    }
   }
   return null;
 }
@@ -36,6 +41,8 @@ export function serializeCookie(name: string, value: string, o: CookieOptions): 
 export async function readJsonBody(req: Request, maxBytes = 2048): Promise<Record<string, unknown> | null> {
   const type = req.headers.get('content-type') ?? '';
   if (!type.startsWith('application/json')) return null;
+  const declared = Number(req.headers.get('content-length') ?? '0');
+  if (declared > maxBytes) return null;
   const text = await req.text();
   if (text.length > maxBytes) return null;
   try {

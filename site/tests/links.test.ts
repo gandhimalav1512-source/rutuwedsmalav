@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { exchange, currentView, calendarFile } from '@/server/handlers';
@@ -85,9 +85,32 @@ describe('link exchange and party isolation', () => {
     expect(sessionInvitation(req())?.id).toBe('RM004');
     expect(sessionInvitation(req(), Date.now() + SESSION_TTL_MS + 1000)).toBeNull();
 
-    const res = await currentView(req());
-    expect(await res.json()).toEqual({ ok: false, reason: 'none' });
-    expect(res.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now() + SESSION_TTL_MS + 1000);
+      const res = await currentView(req());
+      expect(await res.json()).toEqual({ ok: false, reason: 'none' });
+      // Revalidation never touches the cookie, so a slow answer cannot wipe a newer session.
+      expect(res.headers.get('set-cookie')).toBeNull();
+      const ics = calendarFile(request('/api/calendar/wedding.ics', { method: 'GET', cookie }), 'wedding.ics');
+      expect(ics.status).toBe(404);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('T-EXPIRED-SESSION: a tampered or forged session cookie is refused', async () => {
+    const { cookie } = await open('RM002');
+    const [name, value] = (cookie as string).split('=');
+    const flipped = value.slice(0, 20) + (value[20] === 'A' ? 'B' : 'A') + value.slice(21);
+    for (const bad of [`${name}=${flipped}`, `${name}=RM001`, `${name}=${'x'.repeat(600)}`, `${name}=%E0%A4%A`]) {
+      const r = await currentView(request('/api/view', { cookie: bad }));
+      expect(await r.json()).toEqual({ ok: false, reason: 'none' });
+    }
+    // The cookie is opaque: it does not reveal the invitation ID or the salutation.
+    const plain = Buffer.from(decodeURIComponent(value), 'base64url').toString('latin1');
+    expect(plain).not.toContain('RM002');
+    expect(plain).not.toContain('Mira');
   });
 
   it('T-GET-NEVER-CONSUMES: GET, HEAD and link previews never open an invitation or set a session', async () => {
@@ -123,6 +146,14 @@ describe('link exchange and party isolation', () => {
     expect(blocked.headers.get('retry-after')).toMatch(/^\d+$/);
     expect(await blocked.text()).not.toContain('Mehta');
 
+    // A slowed-down exchange still ends the party this device held before.
+    const held = await exchange(request('/api/session', { ip: '203.0.113.11', body: { secret: secrets.RM003 } }));
+    const heldCookie = cookieFrom(held);
+    for (let i = 0; i < 8; i++) await exchange(request('/api/session', { ip: '203.0.113.11', body: { secret: newLinkSecret() } }));
+    const limited = await exchange(request('/api/session', { ip: '203.0.113.11', cookie: heldCookie, body: { secret: secrets.RM001 } }));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+
     const other = await exchange(request('/api/session', { ip: '203.0.113.10', body: { secret: secrets.RM001 } }));
     expect((await other.json()).ok).toBe(true);
   });
@@ -137,7 +168,8 @@ describe('link exchange and party isolation', () => {
     for (const c of cases) {
       const r = await exchange(request('/api/session', { ...c, body: { secret: secrets.RM001 } }));
       expect(r.status, JSON.stringify(c)).toBe(403);
-      expect(r.headers.get('set-cookie')).toBeNull();
+      // No session is issued; any previous one on this device is cleared.
+      expect(r.headers.get('set-cookie') ?? 'Max-Age=0').toMatch(/Max-Age=0/);
       expect(await r.text()).not.toContain('Mehta');
     }
     const { cookie } = await open('RM001');

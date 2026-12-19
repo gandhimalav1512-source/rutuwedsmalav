@@ -1,0 +1,6 @@
+# Never upload the raw demo link secrets; only their digests (in .demo-store.json) ship.
+.demo-links.json
+node_modules
+.next
+.env*
+!.env.example

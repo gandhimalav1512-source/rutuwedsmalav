@@ -25,7 +25,6 @@ export type Invitation = {
   linkDigest: string | null;
   revoked: boolean;
 };
-export type SessionRecord = { inviteId: string; linkVersion: number; expires: number };
 
 export type Store = {
   pepper: string;
@@ -34,7 +33,6 @@ export type Store = {
   events: EventDef[];
   invitations: Map<string, Invitation>;
   byDigest: Map<string, string>;
-  sessions: Map<string, SessionRecord>;
 };
 
 type StoreFile = { pepper: string; invitations: Invitation[] };
@@ -50,7 +48,6 @@ function build(file: StoreFile | null): Store {
     events: (itinerary.events as EventDef[]).map(e => ({ ...e, changed: e.changed ?? null })),
     invitations: new Map(),
     byDigest: new Map(),
-    sessions: new Map(),
   };
   for (const inv of file?.invitations ?? []) {
     s.invitations.set(inv.id, { ...inv });
@@ -93,12 +90,7 @@ export function findByDigest(digest: string): Invitation | null {
   return inv;
 }
 
-function endSessionsFor(inviteId: string) {
-  const s = store();
-  for (const [k, rec] of s.sessions) if (rec.inviteId === inviteId) s.sessions.delete(k);
-}
-
-// Revoking ends the link and every session opened with it, at once.
+// Revoking ends the link; bumping the version ends every session opened with it, at once.
 export function revokeLink(inviteId: string): void {
   const s = store();
   const inv = s.invitations.get(inviteId);
@@ -107,7 +99,6 @@ export function revokeLink(inviteId: string): void {
   inv.revoked = true;
   inv.linkDigest = null;
   inv.linkVersion += 1;
-  endSessionsFor(inviteId);
 }
 
 // Reissuing makes a new secret, shown once to the host; the old link and its sessions stop working.
@@ -121,7 +112,6 @@ export function rotateLink(inviteId: string): string {
   inv.linkDigest = digestSecret(secret, s.pepper);
   inv.revoked = false;
   s.byDigest.set(inv.linkDigest, inv.id);
-  endSessionsFor(inviteId);
   return secret;
 }
 

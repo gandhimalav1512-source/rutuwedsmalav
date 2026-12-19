@@ -1,24 +1,26 @@
 import 'server-only';
 import { store, findByDigest, permittedEvents } from './store';
 import { digestSecret, isWellFormedSecret } from './links';
-import { startSession, clearSessionCookie, sessionInvitation, endSession } from './session';
+import { startSession, clearSessionCookie, sessionInvitation } from './session';
 import { isSameOrigin, rateLimit, noteFailure } from './guard';
 import { json, readJsonBody, PRIVATE_HEADERS } from './http';
 import { buildView } from './view';
 import { buildIcs } from './ics';
 
 const refused = () => json({ ok: false, reason: 'invalid' }, { status: 403 });
+// A refused or slowed-down exchange still ends whatever party this device held before.
+const refusedExchange = () => json({ ok: false, reason: 'invalid' }, { status: 403, headers: { 'Set-Cookie': clearSessionCookie() } });
 
 // POST /api/session — swap a link secret (sent in the body, never the URL) for a session.
 // Invalid links get the same calm answer as revoked ones and lose any previous session.
 export async function exchange(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ ok: false }, { status: 405, headers: { Allow: 'POST' } });
-  if (!isSameOrigin(req)) return refused();
+  if (!isSameOrigin(req)) return refusedExchange();
   const limit = rateLimit(req);
-  if (!limit.ok) return json({ ok: false, reason: 'slow-down' }, { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } });
+  if (!limit.ok) return json({ ok: false, reason: 'slow-down' }, { status: 429, headers: { 'Retry-After': String(limit.retryAfter), 'Set-Cookie': clearSessionCookie() } });
   const body = await readJsonBody(req);
   const secret = body?.secret;
-  endSession(req);
+  // Whatever this device held before is replaced: a new session, or a cleared cookie.
   const inv = isWellFormedSecret(secret) ? findByDigest(digestSecret(secret, store().pepper)) : null;
   if (!inv) {
     noteFailure(req);
@@ -32,7 +34,8 @@ export async function currentView(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ ok: false }, { status: 405, headers: { Allow: 'POST' } });
   if (!isSameOrigin(req)) return refused();
   const inv = sessionInvitation(req);
-  if (!inv) return json({ ok: false, reason: 'none' }, { headers: { 'Set-Cookie': clearSessionCookie() } });
+  // No cookie change here: a slow answer from another tab must not wipe a session issued meanwhile.
+  if (!inv) return json({ ok: false, reason: 'none' });
   return json(buildView(inv));
 }
 

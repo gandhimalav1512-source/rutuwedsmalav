@@ -46,7 +46,7 @@ export function request(path: string, o: Opts = {}): Request {
   return new Request(`${ORIGIN}${path}`, init);
 }
 
-// "rm_session=abc; Path=/; ..." -> "rm_session=abc"
+// "__Host-rm_session=abc; Path=/; ..." -> "__Host-rm_session=abc"
 export function cookieFrom(res: Response): string | null {
   const set = res.headers.get('set-cookie');
   if (!set) return null;

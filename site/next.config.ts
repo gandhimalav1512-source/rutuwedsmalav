@@ -28,6 +28,9 @@ const security = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The fictional demo store is read from disk at run time; ship it with the server code
+  // on serverless hosts. The raw demo link secrets (.demo-links.json) are never shipped.
+  outputFileTracingIncludes: { '/**': ['./.demo-store.json'] },
   reactStrictMode: true,
   async headers() {
     return [

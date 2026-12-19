@@ -117,12 +117,22 @@ export function Invitation() {
         if (u.pathname === '/i' && u.hash.length > 1 && e.navigationType !== 'traverse') clearParty();
       } catch {}
     };
+    // An older tab asks the server again whenever it comes back into view, so it never keeps
+    // showing a party after another link was opened on this device, or after a link was
+    // revoked or a session expired. Never while a new link is still being exchanged.
+    const again = () => { if (ref.current.pending !== 'secret') recheck(); };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) again(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') again(); };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onPop);
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onVisible);
     nav?.addEventListener('navigate', onNavigate);
     return () => {
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('popstate', onPop);
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisible);
       nav?.removeEventListener('navigate', onNavigate);
       setCalm(false);
     };

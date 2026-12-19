@@ -142,10 +142,15 @@ class Breeze {
     const B = (o.from ?? branch).getBoundingClientRect();
     const blossom = Math.random() < 0.16;
     const size = (blossom ? 22 : 16) * (L.width > 900 ? 1.25 : 1);
-    const span = size * 1.45;
+    // A turning image sweeps a circle as wide as its diagonal, centred on the image,
+    // so keep that whole circle out of the text column (the blossom is 1.5x taller than wide).
+    const tall = size * (blossom ? 1.5 : 1.05);
+    const diag = Math.hypot(size, tall);
+    const out = (diag - size) / 2;
+    const span = (size + diag) / 2;
     const gutters = {
-      left: [4, C.left - L.left - span - 4],
-      right: [C.right - L.left + 4, L.width - span - 4],
+      left: [4 + out, C.left - L.left - span - 4],
+      right: [C.right - L.left + 4 + out, L.width - span - 4],
     } as const;
     const side = o.side ?? (Math.random() < 0.55 ? 'left' : 'right');
     const [g0, g1] = gutters[side];
@@ -153,7 +158,7 @@ class Breeze {
     const gx = (g0 + g1) / 2;
     const swayAmp = Math.min(28, (g1 - g0) / 2);
     const x0 = Math.min(Math.max(B.left - L.left + rand(0.1, 0.9) * B.width, 0), L.width - span);
-    const quiet = N.top - L.top - span - 8;
+    const quiet = N.top - L.top - (tall + diag) / 2 - 8;
     const y0 = Math.min(B.top - L.top + rand(0.2, 0.8) * B.height, quiet - 30);
     const yEnd = L.height - size;
     const img = document.createElement('img');
