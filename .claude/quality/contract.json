@@ -42,16 +42,17 @@
   "englishNames": "Rutu & Malav",
   "events": {
     "RM001": [
+      "Engagement and Reception",
+      "Mehndi Carnival",
       "Sangeet",
-      "Wedding",
-      "Reception"
+      "Wedding"
     ],
     "RM002": [
       "Wedding"
     ],
     "RM003": [
-      "Wedding",
-      "Reception"
+      "Engagement and Reception",
+      "Wedding"
     ],
     "RM004": [
       "Sangeet",
@@ -68,6 +69,10 @@
     "RM002": [
       "Sangeet",
       "Reception",
+      "Engagement",
+      "Mehndi",
+      "Mango",
+      "Primo",
       "Mehta",
       "Anya",
       "Shah",

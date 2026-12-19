@@ -79,8 +79,10 @@ export async function withServer(fn) {
     if (!r.ok) return { error: `seed failed:\n${r.out}` };
   }
   const port = C.port;
+  // Never test a server left over from an earlier run: it would hold old links and old code.
+  try { await fetch(`http://localhost:${port}/`); return { error: `port ${port} is already in use; stop that server first` }; } catch {}
   const args = C.start.map(a => a.replace('{port}', String(port)));
-  const child = spawn(args[0], args.slice(1), { cwd: SITE, env: { ...process.env, ...C.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(args[0], args.slice(1), { cwd: SITE, env: { ...process.env, ...C.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   let log = '';
   child.stdout.on('data', d => { log += d; });
   child.stderr.on('data', d => { log += d; });
@@ -95,7 +97,8 @@ export async function withServer(fn) {
     if (!up) return { error: `server did not start:\n${log.slice(-3000)}` };
     return { value: await fn(base) };
   } finally {
-    child.kill('SIGTERM');
+    // npm starts next-server as a grandchild; signal the whole group so no server is left on the port.
+    try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); }
   }
 }
 
@@ -105,7 +108,7 @@ const INIT = () => {
   try {
     new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__qa.cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver(l => { for (const e of l.getEntries()) window.__qa.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver(l => { for (const e of l.getEntries()) window.__qa.events.push({ name: e.name, d: e.duration }); }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+    new PerformanceObserver(l => { for (const e of l.getEntries()) window.__qa.events.push({ name: e.name, d: e.duration, id: e.interactionId || 0 }); }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
   } catch {}
 };
 
@@ -149,8 +152,10 @@ async function openInvite(page, base, secret) {
 
 // ---------------------------------------------------------------- the checks
 export async function runtimeChecks({ mode, guNames }) {
-  const links = readJSON(path.join(ROOT, C.demoLinks));
+  let links = null;
   const res = await withServer(async base => {
+    // Read after withServer re-seeds, or every link would be from the previous run.
+    links = readJSON(path.join(ROOT, C.demoLinks));
     const { chromium } = loadPlaywright();
     const browser = await chromium.launch();
     const results = [];
@@ -206,7 +211,7 @@ export async function runtimeChecks({ mode, guNames }) {
       {
         const c = await ctx(); const p = await c.newPage(); watch(p, 'invalid');
         await openInvite(p, base, 'definitely-not-a-real-link-secret-000000000000');
-        const ok = await p.getByTestId('invalid-link').isVisible({ timeout: 5000 }).catch(() => false);
+        const ok = await p.getByTestId('invalid-link').waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
         const text = await p.evaluate(() => document.body.innerText);
         const d = [];
         if (!ok) d.push('no gentle invalid-link message (data-testid=invalid-link)');
@@ -216,7 +221,7 @@ export async function runtimeChecks({ mode, guNames }) {
         const c2 = await ctx(); const p2 = await c2.newPage();
         await p2.route('**' + C.exchangeEndpoint, r => r.abort('internetdisconnected'));
         await openInvite(p2, base, links.RM002);
-        const retry = await p2.getByTestId('retry').isVisible({ timeout: 5000 }).catch(() => false);
+        const retry = await p2.getByTestId('retry').waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
         if (!retry) d.push('a network failure during the exchange shows no retry (data-testid=retry)');
         await c2.close();
         add('R-INVALID-LINK', d.length ? 'fail' : 'pass', 'Bad links get a gentle message; network failure offers a retry', d);
@@ -357,7 +362,7 @@ export async function runtimeChecks({ mode, guNames }) {
         await p3.waitForTimeout(400);
         const dm = [];
         try { await p3.getByTestId('event-action').first().click({ timeout: 1500 }); } catch { dm.push('event action could not be clicked during the name transition'); }
-        const opened = await p3.getByTestId('event-detail').isVisible({ timeout: 2000 }).catch(() => false);
+        const opened = await p3.getByTestId('event-detail').waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false);
         if (!opened) dm.push('event detail did not open during the name transition');
         add('R-MID-TRANSITION', dm.length ? 'fail' : 'pass', 'Event buttons work immediately, even mid-transition', dm);
         await c3.close();
@@ -484,7 +489,12 @@ export async function runtimeChecks({ mode, guNames }) {
             const cs = getComputedStyle(el);
             const m = cs.color.match(/\d+(\.\d+)?/g).map(Number);
             el.setAttribute('data-qa-i', String(i));
-            out.push({ i: i++, label: (el.dataset.testid || el.tagName.toLowerCase()) + ` "${el.innerText.trim().slice(0, 24)}"`, rgb: m.slice(0, 3), alpha: m[3] ?? 1, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight, 10), box: { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(b.width, innerWidth - Math.max(0, b.x)), height: Math.min(b.height, innerHeight - Math.max(0, b.y)) } });
+            // Rounded ends and borders of a filled control hold no text; sample only inside them.
+            const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, b.height / 2);
+            const bw = parseFloat(cs.borderTopWidth) || 0;
+            const ix = Math.min(r * 0.7 + bw, b.width / 4), iy = Math.min(bw, b.height / 4);
+            const x0 = Math.max(0, b.x + ix), y0 = Math.max(0, b.y + iy);
+            out.push({ i: i++, label: (el.dataset.testid || el.tagName.toLowerCase()) + ` "${el.innerText.trim().slice(0, 24)}"`, rgb: m.slice(0, 3), alpha: m[3] ?? 1, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight, 10), box: { x: x0, y: y0, width: Math.min(b.width - 2 * ix, innerWidth - x0), height: Math.min(b.height - 2 * iy, innerHeight - y0) } });
           }
           return out;
         });
@@ -669,7 +679,8 @@ export async function runtimeChecks({ mode, guNames }) {
         if (!(m.lcp > 0)) d.push('LCP was not measured');
         else if (m.lcp > C.perf.lcpMs) d.push(`LCP ${Math.round(m.lcp)}ms > ${C.perf.lcpMs}ms on slow 4G with 4x CPU`);
         if (m.cls > C.perf.cls) d.push(`CLS ${m.cls.toFixed(3)} > ${C.perf.cls}`);
-        const inp = Math.max(0, ...m.events.filter(e => /pointer|click|key/.test(e.name)).map(e => e.d));
+        // INP counts real interactions only (taps, clicks, keys carry an interactionId); hover events do not.
+        const inp = Math.max(0, ...m.events.filter(e => e.id > 0).map(e => e.d));
         if (inp > C.perf.inpMs) d.push(`slowest interaction ${Math.round(inp)}ms > ${C.perf.inpMs}ms`);
         add('R-PERF', d.length ? 'fail' : 'pass', 'Lab check: LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms (real devices still to test)', d);
         await c.close();

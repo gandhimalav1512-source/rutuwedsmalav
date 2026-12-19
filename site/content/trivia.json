@@ -1,0 +1,11 @@
+{
+  "about": "Interview prompts only. Real answers, two believable wrong answers and one funny line come from each of us separately.",
+  "items": [
+    { "status": "draft", "prompt": "What did we both notice about the other on day one?" },
+    { "status": "draft", "prompt": "Which of us sent the first message, and what was the excuse?" },
+    { "status": "draft", "prompt": "What do we always say we'll share, then order twice?" },
+    { "status": "draft", "prompt": "Which ordinary place would we pick for one more evening together?" },
+    { "status": "draft", "prompt": "What is one thing we remember completely differently?" },
+    { "status": "draft", "prompt": "Whose “I'm ready” should you take literally?" }
+  ]
+}

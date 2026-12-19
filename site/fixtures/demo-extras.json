@@ -1,0 +1,14 @@
+{
+  "about": "Fictional additions to the demo CSV: the Mehndi Carnival is not a column in the brief's example, so RM001 is granted it here, and TEST-LONG checks a very long salutation at 320px and 200% zoom.",
+  "grants": [{ "invite_id": "RM001", "event": "mehndi", "places": 4 }],
+  "invitations": [
+    {
+      "invite_id": "TEST-LONG",
+      "linkKey": "LONG",
+      "salutation": "Dear Shrimati Hemlataben Vishwanathan-Raghunathan and Shri Chandrakantbhai Vishwanathan-Raghunathan and family,",
+      "party_size": 6,
+      "personal_note": "",
+      "grants": { "wedding": 6 }
+    }
+  ]
+}

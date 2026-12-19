@@ -1,0 +1,6 @@
+node_modules/
+.next/
+next-env.d.ts
+.demo-links.json
+.demo-store.json
+*.tsbuildinfo

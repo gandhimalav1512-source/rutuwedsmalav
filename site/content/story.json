@@ -1,0 +1,9 @@
+{
+  "about": "Placeholders until our separate interviews. Nothing here is a real memory; every fact needs Rutu and Malav's approval before launch.",
+  "items": [
+    { "status": "fixture", "voice": "Rutu", "text": "Rutu's first detail about Malav will go here, in her own words." },
+    { "status": "fixture", "voice": "Malav", "text": "Malav's memory of the same moment sits beside hers." },
+    { "status": "fixture", "voice": "We", "text": "Then the two voices become “we”: the little habit that became ours." },
+    { "status": "fixture", "voice": "We", "final": true, "text": "Our one line, in our own words, opens with the cereus." }
+  ]
+}

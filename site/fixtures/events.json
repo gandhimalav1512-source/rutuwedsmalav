@@ -1,0 +1,54 @@
+{
+  "about": "The real itinerary from Malav (19 Dec 2026). Venue addresses were looked up and still need confirming with each venue, along with the exact entrance pin. Open-ended events get a 4-hour calendar slot only so calendar apps accept them.",
+  "timeZone": "Asia/Kolkata",
+  "city": "Ahmedabad",
+  "events": [
+    {
+      "code": "reception",
+      "name": "Engagement and Reception",
+      "start": "2027-02-16T19:30",
+      "end": null,
+      "venue": {
+        "name": "@Mango",
+        "address": "Opposite PRL Colony, Sindhu Bhavan Road, Bodakdev, Ahmedabad, Gujarat 380054",
+        "map": "@Mango, Sindhu Bhavan Road, Bodakdev, Ahmedabad",
+        "confirmed": false
+      },
+      "about": null
+    },
+    {
+      "code": "mehndi",
+      "name": "Mehndi Carnival",
+      "start": "2027-02-17T11:00",
+      "end": "2027-02-17T14:00",
+      "venue": {
+        "name": "The Primo by Mann & Salwa",
+        "address": "Ambli Road, behind Dev Petrol Pump, near Kali Bari Temple, Ambli, Ahmedabad, Gujarat 380058",
+        "map": "The Primo by Mann and Salwa, Ambli Road, Ahmedabad",
+        "confirmed": false
+      },
+      "about": "A fun, colourful event to put henna on hands, with traditional dhol and dancing."
+    },
+    {
+      "code": "sangeet",
+      "name": "Sangeet",
+      "start": "2027-02-17T19:30",
+      "end": null,
+      "venue": null,
+      "about": "A musical night under the stars with a full-blown talent show of choreographed Bollywood dances by the family, followed by an open dance floor for everyone."
+    },
+    {
+      "code": "wedding",
+      "name": "Wedding",
+      "start": "2027-02-18T16:00",
+      "end": null,
+      "venue": {
+        "name": "Evara Greens",
+        "address": "Sindhu Bhavan Marg, Thaltej, Ahmedabad, Gujarat",
+        "map": "Evara Greens Party Lawns, Sindhu Bhavan Marg, Thaltej, Ahmedabad",
+        "confirmed": false
+      },
+      "about": "A big fat Gujarati wedding."
+    }
+  ]
+}
