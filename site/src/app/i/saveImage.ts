@@ -4,8 +4,8 @@ import type { InvitationView } from '@/lib/types';
 // view this guest already holds, so it can only ever show their own functions. It holds no link.
 
 export type CardLines = {
-  title: string;
-  salutation: string;
+  // The opening screen's three lines, in its order: guest, invitation line, names.
+  heading: [salutation: string, welcome: string, names: string];
   whenWhere: string;
   events: { day: string; name: string; time: string; venue: string }[];
   footnote: string;
@@ -18,8 +18,7 @@ const C = { paper: '#FCF5E9', ink: '#302638', gold: '#86672F', iris: '#66518B' }
 
 export function cardLines(view: InvitationView): CardLines {
   return {
-    title: 'Rutu & Malav',
-    salutation: view.salutation,
+    heading: [view.salutation, view.welcome, 'Rutu & Malav'],
     whenWhere: view.whenWhere,
     events: view.events.map(e => ({
       day: e.dateLine,
@@ -75,67 +74,64 @@ export function drawCard(lines: CardLines, art: CanvasImageSource | null): HTMLC
   ctx.lineWidth = 1;
   ctx.strokeRect(58, 58, W - 116, H - 116);
 
-  if (art) ctx.drawImage(art, 0, 24, 600, 234);
+  if (art) ctx.drawImage(art, 0, 20, 540, 211);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const centre = W / 2;
   const max = W - 220;
-  let y = 330;
+  const [salutation, welcome, names] = lines.heading;
 
-  ctx.fillStyle = C.gold;
-  ctx.font = '600 28px "Source Sans 3", sans-serif';
-  spaced(ctx, '8px');
-  ctx.fillText('THE WEDDING OF', centre, y);
-  spaced(ctx, '0px');
-
-  y += 118;
+  // Sizes step down by role, as on the opening screen: names, then the guest, then the lead-in.
+  // The picture is seen at about a third of its size on a phone, so nothing goes below 26px.
+  let y = 296;
   ctx.fillStyle = C.ink;
-  ctx.font = '600 112px "Cormorant Garamond", serif';
-  ctx.fillText(lines.title, centre, y);
+  ctx.font = '400 56px "Source Sans 3", sans-serif';
+  for (const l of wrap(ctx, salutation, max)) { ctx.fillText(l, centre, y); y += 66; }
 
-  y += 56;
-  ctx.fillStyle = C.gold;
-  ctx.fillRect(centre - 60, y, 120, 2);
+  y -= 6;
+  ctx.fillStyle = C.iris;
+  ctx.font = '400 36px "Source Sans 3", sans-serif';
+  for (const l of wrap(ctx, welcome, max)) { ctx.fillText(l, centre, y); y += 46; }
 
-  y += 64;
+  y += 92;
   ctx.fillStyle = C.ink;
-  ctx.font = '400 38px "Source Sans 3", sans-serif';
-  for (const l of wrap(ctx, lines.salutation, max)) { ctx.fillText(l, centre, y); y += 48; }
+  ctx.font = '600 124px "Cormorant Garamond", serif';
+  ctx.fillText(names, centre, y);
 
-  y += 4;
+  y += 58;
   ctx.fillStyle = C.gold;
-  ctx.font = '600 28px "Source Sans 3", sans-serif';
-  spaced(ctx, '4px');
-  for (const l of wrap(ctx, lines.whenWhere.toUpperCase(), max)) { ctx.fillText(l, centre, y); y += 40; }
+  ctx.font = '600 30px "Source Sans 3", sans-serif';
+  spaced(ctx, '5px');
+  for (const l of wrap(ctx, lines.whenWhere.toUpperCase(), max)) { ctx.fillText(l, centre, y); y += 42; }
   spaced(ctx, '0px');
+  ctx.fillRect(centre - 60, y - 6, 120, 2);
 
   // The functions share whatever room is left, so four of them still fit above the footnote.
-  const top = y + 34;
-  const bottom = H - 150;
+  const top = y + 30;
+  const bottom = H - 128;
   const n = Math.max(1, lines.events.length);
-  const slot = Math.min(190, (bottom - top) / n);
-  const s = Math.min(1, slot / 190);
+  const slot = Math.min(196, (bottom - top) / n);
+  const s = Math.min(1, slot / 196);
   lines.events.forEach((e, i) => {
-    let ey = top + i * slot + 34 * s;
+    let ey = top + i * slot + 40 * s;
     ctx.fillStyle = C.gold;
-    ctx.font = `600 ${Math.round(26 * s)}px "Source Sans 3", sans-serif`;
+    ctx.font = `600 ${Math.round(30 * s)}px "Source Sans 3", sans-serif`;
     spaced(ctx, `${Math.round(4 * s)}px`);
-    ctx.fillText(e.day.toUpperCase(), centre, ey);
+    ctx.fillText(wrap(ctx, `${e.day} · ${e.time}`.toUpperCase(), max)[0], centre, ey);
     spaced(ctx, '0px');
-    ey += 58 * s;
+    ey += 66 * s;
     ctx.fillStyle = C.ink;
-    ctx.font = `600 ${Math.round(56 * s)}px "Cormorant Garamond", serif`;
-    const name = wrap(ctx, e.name, max)[0];
-    ctx.fillText(name, centre, ey);
-    ey += 46 * s;
-    ctx.font = `400 ${Math.round(32 * s)}px "Source Sans 3", sans-serif`;
-    ctx.fillText(wrap(ctx, `${e.time} · ${e.venue}`, max)[0], centre, ey);
+    ctx.font = `600 ${Math.round(64 * s)}px "Cormorant Garamond", serif`;
+    ctx.fillText(wrap(ctx, e.name, max)[0], centre, ey);
+    ey += 50 * s;
+    ctx.font = `400 ${Math.round(36 * s)}px "Source Sans 3", sans-serif`;
+    ctx.fillText(wrap(ctx, e.venue, max)[0], centre, ey);
   });
 
   ctx.fillStyle = C.iris;
   ctx.font = '400 26px "Source Sans 3", sans-serif';
-  let fy = H - 104;
+  let fy = H - 92;
   for (const l of wrap(ctx, lines.footnote, max)) { ctx.fillText(l, centre, fy); fy += 34; }
   return canvas;
 }

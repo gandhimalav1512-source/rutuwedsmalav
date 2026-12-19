@@ -350,6 +350,7 @@ html[data-motion='reduced'] .party > * { animation: none; }
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
+.salutation.is-long { font-size: clamp(22px, 5.4vw, 32px); line-height: 1.25; }
 .welcome {
   margin: 14px auto 0;
   max-width: 21em;

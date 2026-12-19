@@ -20,8 +20,13 @@ describe('T-SAVE-IMAGE-PERMITTED: the saved invitation image holds only the gues
     expect(lines.events.map(e => e.name)).toEqual(['Wedding']);
     const text = JSON.stringify(lines);
     for (const other of ['Sangeet', 'Reception', 'Engagement', 'Mehndi', 'Mango', 'Primo']) expect(text).not.toContain(other);
-    expect(lines.salutation).toBe('Dear Mira,');
+    expect(lines.heading[0]).toBe('Dear Mira,');
     expect(lines.footnote).toBe('Saved copies do not update. Your invitation link always has the latest.');
+  });
+
+  it('reads like the opening screen: the guest, the invitation line, then the names', async () => {
+    const lines = cardLines(await view('RM001'));
+    expect(lines.heading).toEqual(['Dear Mehta family,', 'We are pleased to invite you to the wedding of', 'Rutu & Malav']);
   });
 
   it('says "to be announced" where a venue is not known yet', async () => {

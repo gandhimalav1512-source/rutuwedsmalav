@@ -2,12 +2,13 @@ import type { InvitationView } from '@/lib/types';
 
 // "Dear Mehta family, / We are pleased to invite you to the wedding of" sits directly above the
 // names, in a slot of fixed height, so the names never move when the greeting arrives.
+// A greeting longer than a line or two steps down a size so it stays clear of the branch.
 export function Address({ view }: { view: InvitationView | null }) {
   return (
     <div className="address">
       {view && (
         <>
-          <p className="salutation" data-testid="salutation">{view.salutation}</p>
+          <p className={view.salutation.length > 40 ? 'salutation is-long' : 'salutation'} data-testid="salutation">{view.salutation}</p>
           <p className="welcome" data-testid="welcome">{view.welcome}</p>
         </>
       )}
