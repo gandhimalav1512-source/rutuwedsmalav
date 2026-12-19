@@ -60,10 +60,8 @@ numerals; luminous white (#FFFCF4) cards with a hairline border and soft shadow;
 
 ### Full experience ("yes")
 
-1. **Opening question** (once per device; a returning guest goes straight to 2). Paper, branch,
-   names in Gujarati then English. Then: "Alright, Mira. How do you know us?" with three answers:
-   Rutu · Malav · Both. Each answer gets its own one-line reply in their voice (draft copy), then
-   the invitation unfolds. Nothing about the answer is stored or sent anywhere.
+1. *(Removed 19 Dec, Malav: no "How do you know us?" question. Each guest's link already carries
+   their name and content, so the page opens straight onto the hero.)*
 2. **Hero.** "The wedding of" / RUTU & MALAV / the guest's dates and city
    ("16 · 17 · 18 February 2027 · Ahmedabad", only the days they are invited to) / "Mira, we're so
    glad you're here." / a quiet "Open the invitation ↓" that scrolls on.
@@ -75,22 +73,37 @@ numerals; luminous white (#FFFCF4) cards with a hairline border and soft shadow;
    one painted bloom or sprig, a place/year label, a heading and one or two lines. Works without
    swiping (dots + arrows; keyboard). Placeholder text is labelled as such.
 6. **Celebrations.** One tall card per permitted function, numbered: weekday and date, function
-   name, time, venue, a line of description if we have one, and two actions: Add to calendar,
-   Directions. No photographs; a single painted sprig per card.
-7. **Venue(s).** A calm card per distinct venue with the address and "Open in Maps". Unconfirmed
-   addresses keep their "(to be confirmed)" note.
+   name, time, venue, a line of description if we have one, and three actions: **Apple Calendar**
+   (time-zone-aware .ics, which iPhone opens straight into Calendar), **Google Calendar**, and
+   **Directions** (Google Maps). No photographs; a single painted sprig per card.
+7. **Venue(s).** A calm card per distinct venue with the address and "Open in Google Maps".
+   Venue names, addresses and map links are taken from each venue's Google Maps listing (Malav,
+   19 Dec). The exact entrance pin still needs confirming on the day of the visit.
+7b. **Save as image** (both tiers). A button that makes a portrait image of this guest's
+   invitation (painted branch, names, salutation, their dates, each of their functions with day,
+   time and venue) and opens the phone's share sheet so it can be saved to Photos; elsewhere it
+   downloads a PNG. The image holds no link. A line says saved copies don't update themselves.
 8. **Sign-off.** "See you in Ahmedabad, Mira." Two lines from Rutu & Malav, the optional personal
    line, then "Rutu & Malav" in script-like Cormorant.
 9. **Ahmedabad survival guide** (draft, needs their approval before launch): four Gujarati phrases
    with meanings, then three or four gentle "house rules" cards (February weather, food, dhol).
+9b. **Your days in Ahmedabad** (only for guests marked as coming from outside Ahmedabad; Malav,
+   19 Dec; both tiers, since colleagues fly in too). One card per day of their stay (the days of
+   their own functions). Each card names that day's function as its anchor ("Evening: Engagement
+   and Reception") and suggests one or two places for the free part of the day, picked so they
+   never clash with that guest's functions: a morning in the old city before an evening function,
+   a stepwell or the riverfront between the Mehndi and the Sangeet. Each place: name, area, one
+   line, "Open in Google Maps". Places and facts are checked against their Google Maps listings;
+   no opening hours are stated (the card says to check them on Maps). Draft until approved.
 10. **Bottom bar**, text only, no icons: Home · Story · Events · Venue. Highlights the section in
     view. A small back-to-top button appears after the first screen.
 
 ### Invite only ("no")
 
 One page: paper, branch, names (Gujarati then English), the greeting, the dates and city that
-apply, a short welcome, then the function cards (as in 6) and the venue card(s) (as in 7), then a
-short sign-off. No opening question, countdown, story, guide or bottom bar. Same blossoms.
+apply, a short welcome, then the function cards (as in 6), the venue card(s) (as in 7), Save as
+image (7b), then a short sign-off. Guests marked as coming from outside also get "Your days in
+Ahmedabad" (9b) before the sign-off. No countdown, story, guide or bottom bar. Same blossoms.
 
 ## Motion
 
@@ -107,9 +120,9 @@ short sign-off. No opening question, countdown, story, guide or bottom bar. Same
 Per invitation the server knows: the stable ID, the **name** used in personal lines ("Mira",
 "Mehta family"), the salutation (default "Dear {name},"), party size (default 1; only changes
 "you" to "you all"), an optional personal note, the permitted functions, and
-**experience: full | invite**. The demo data keeps the brief's exact demo CSV and adds the
+**experience: full | invite**, and **visiting: yes | no** (coming from outside Ahmedabad). The demo data keeps the brief's exact demo CSV and adds the
 experience flag (and any extra demo guests needed to show both tiers) in the demo extras file. The
-future upload template gets a `full_experience` yes/no column.
+future upload template gets `full_experience` and `from_outside_ahmedabad` yes/no columns.
 
 ## Approaches considered
 
@@ -125,8 +138,6 @@ future upload template gets a `full_experience` yes/no column.
 
 The gate enforces the earlier brief, which ruled out parts of this design. Change only these:
 
-- `FIRST-SECONDS-NO-GATE`: allow the opening question for **full** invitations only, once per
-  device; invite-only still opens straight onto the invitation.
 - Countdown: allowed on full invitations (the brief's "no countdown" was about the first seconds).
 - `DESIGN-NO-GLASS-PANELS-ICONS`: allow rounded cards (cards are now the structure); keep the bans
   on glass/blur panels and stock icon libraries.
@@ -134,9 +145,10 @@ The gate enforces the earlier brief, which ruled out parts of this design. Chang
 - Motion density: 15–20 petals instead of 2–5; the runtime check changes from "petals never cross
   text" to "petals are always layered behind text and controls".
 - `ART-ONLY-SUBJECTS`: unchanged (cherry blossom, iris, cereus only).
-- `CONTENT-APPROVAL`: extend to the survival guide and the opening-question replies.
-- Required tests: add "invite-only response contains no story, guide or countdown" and "full
-  response contains them"; keep every existing security test.
+- `CONTENT-APPROVAL`: extend to the survival guide and the places list.
+- Required tests: add "invite-only response contains no story, guide or countdown", "full
+  response contains them" and "a guest not marked as visiting receives no places plan"; keep every
+  existing security test.
 
 ## Builder check: answers and calls
 
@@ -144,8 +156,8 @@ The gate enforces the earlier brief, which ruled out parts of this design. Chang
   `R-NO-OVERLAY`, `R-EVENT-ROWS`, `R-NAV` in `runtime.mjs`): Malav's new direction supersedes that
   part of the brief, so the design wins and these checks are rewritten to the new structure
   (my call, each change still asks Malav). Intent kept: invite-only shows its first function card
-  without a gate and with Add to calendar/Directions usable at once; full shows the opening
-  question, then the hero; one-function guests get one full card; Back keeps scroll; the bottom
+  without a gate and with Add to calendar/Directions usable at once; full opens straight onto
+  the hero; one-function guests get one full card; Back keeps scroll; the bottom
   bar replaces the top text menu for full invitations; invite-only has no menu.
 - **Trivia and the old `/story`, `/trivia` pages** (my call): Story becomes a section of the full
   invitation, delivered by the server only to full invitations. `/story` and `/trivia` stop being
