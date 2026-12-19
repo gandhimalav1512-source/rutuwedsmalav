@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { TopBar } from '@/components/TopBar';
-import { CherryWash, Branch, IrisStudy, PetalLayer } from '@/components/Art';
-import { Motion } from '@/components/Motion';
+import { Blossoms } from '@/components/Blossoms';
 import { Invitation } from './Invitation';
 
 export const dynamic = 'force-dynamic';
@@ -12,15 +10,10 @@ export default function InvitationPage() {
   const sample = (process.env.DATA_MODE ?? 'demo') !== 'production';
   return (
     <>
+      <Blossoms />
       <main className="sheet">
-        <CherryWash />
-        <Branch />
-        <PetalLayer />
-        <TopBar current="invitation" sample={sample} />
-        <Invitation />
-        <IrisStudy className="iris-sheet" />
+        <Invitation sample={sample} />
       </main>
-      <Motion />
     </>
   );
 }

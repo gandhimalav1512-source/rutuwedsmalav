@@ -14,14 +14,12 @@ export function Branch() {
   );
 }
 
-export function IrisStudy({ className = '' }: { className?: string }) {
-  return (
-    <div className={`iris-study ${className}`} aria-hidden="true">
-      <img data-art="iris" src="/art/iris.webp" alt="" width={254} height={623} loading="lazy" decoding="async" />
-    </div>
-  );
+// The same twig, entering from the other side: closes a composition without a second subject.
+export function TwigAcross({ className = '' }: { className?: string }) {
+  return <img className={`twig-across ${className}`} data-art="twig" src="/art/twig-cherry.webp" alt="" aria-hidden="true" width={712} height={278} loading="lazy" decoding="async" />;
 }
 
-export function PetalLayer() {
-  return <div className="petals" aria-hidden="true" />;
+// One small painted blossom, turned a little differently wherever it is used.
+export function Sprig({ className = '' }: { className?: string }) {
+  return <img className={`sprig ${className}`} data-art="blossom" src="/art/blossom-turn.webp" alt="" aria-hidden="true" width={94} height={141} loading="lazy" decoding="async" />;
 }

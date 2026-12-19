@@ -19,6 +19,15 @@ async function open(id: string) {
 const inv = (id: string) => store().invitations.get(id)!;
 const at = (iso: string) => new Date(iso);
 
+describe('the opening line', () => {
+  it('is the same for every guest, whether one person, a couple or a family', async () => {
+    for (const id of ['RM001', 'RM002', 'RM003', 'RM004']) {
+      const { view } = await open(id);
+      expect(view.welcome, id).toBe('We are pleased to invite you to the wedding of');
+    }
+  });
+});
+
 describe('two tiers, decided on the server', () => {
   it('T-TIER-INVITE-ONLY: an invite-only response holds no story, guide or countdown', async () => {
     const { text, view } = await open('RM003');

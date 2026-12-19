@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // The night-blooming cereus opens once, over about four seconds, as the last passage
 // comes into view: outer petals first, then the inner cup. Reduced motion shows it open.
-export function Cereus() {
+export function Cereus({ bare = false }: { bare?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'closed' | 'opening' | 'open'>('closed');
 
@@ -23,8 +23,8 @@ export function Cereus() {
   }, []);
 
   return (
-    <div className="cereus-scene" aria-hidden="true">
-      <img className="pool" data-art="wash" src="/art/pool-indigo.webp" alt="" width={350} height={382} loading="lazy" />
+    <div className={bare ? 'cereus-scene cereus-bare' : 'cereus-scene'} aria-hidden="true">
+      {!bare && <img className="pool" data-art="wash" src="/art/pool-indigo.webp" alt="" width={350} height={382} loading="lazy" />}
       <div ref={ref} className="cereus" data-art="cereus" data-state={state} suppressHydrationWarning>
         <img className="cereus-stem" src="/art/stem-cereus.webp" alt="" width={157} height={225} loading="lazy" />
         <img className="cereus-outer" src="/art/cereus-outer.webp" alt="" width={563} height={577} loading="lazy" />

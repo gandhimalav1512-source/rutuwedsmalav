@@ -45,7 +45,7 @@ export function planFlight(rand: () => number, width: number, _height: number): 
     rotate: r(-60, 60),
     spin: r(-220, 220),
     flutter: r(1.5, 3.5),
-    size: (blossom ? r(20, 30) : r(11, 22)) * (0.7 + near * 0.45),
+    size: (blossom ? r(28, 42) : r(15, 27)) * (0.7 + near * 0.45),
     depth,
     peak: 0.55 + near * 0.4,
   };

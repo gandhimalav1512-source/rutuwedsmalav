@@ -1,19 +1,28 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { InvitationView } from '@/lib/types';
 import { initialState, newLink, revalidate, settle, type InviteState, type Outcome } from './controller';
-import { EventView } from './EventView';
-import { Arrow } from './Arrow';
 import { Names, finishNames } from '@/components/Names';
-import { setCalm } from '@/components/Motion';
+import { CherryWash, Branch, TwigAcross } from '@/components/Art';
+import { Address, OpenOn } from './sections/Hero';
+import { Dates } from './sections/Dates';
+import { Countdown } from './sections/Countdown';
+import { Story } from './sections/Story';
+import { Events } from './sections/Events';
+import { Venues } from './sections/Venues';
+import { SaveImage } from './sections/SaveImage';
+import { SignOff } from './sections/SignOff';
+import { Guide } from './sections/Guide';
+import { Visit } from './sections/Visit';
+import { BottomBar } from './sections/BottomBar';
 
 declare global {
   interface Window { __rmFragment?: string }
 }
 
-// Kept only in memory for this tab, so Back from another section shows the same view at once.
-const memory: { view: InvitationView | null; scroll: number } = { view: null, scroll: 0 };
+// Kept only in memory for this tab, so a return to the page shows the same view at once.
+const memory: { view: InvitationView | null } = { view: null };
 
 async function post(url: string, body: object): Promise<Outcome> {
   try {
@@ -44,13 +53,22 @@ const fontsReady = () =>
     new Promise(r => setTimeout(r, 1000)),
   ]).catch(() => {});
 
-export function Invitation() {
+// Section headings fade up once as they arrive. Nothing that holds an action waits for this.
+function useReveal(key: unknown) {
+  useEffect(() => {
+    if (!key || document.documentElement.getAttribute('data-motion') === 'reduced') return;
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal:not(.is-in)').forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
+}
+
+export function Invitation({ sample }: { sample: boolean }) {
   const [st, setSt] = useState<InviteState>(() => initialState(memory.view));
   const ref = useRef(st);
   const secret = useRef<string | null>(null);
-  const [detail, setDetail] = useState<string | null>(null);
-  const detailRef = useRef<string | null>(null);
-  detailRef.current = detail;
 
   const commit = useCallback((next: InviteState, sync = false) => {
     ref.current = next;
@@ -61,9 +79,8 @@ export function Invitation() {
 
   // Forget the previous party first, synchronously, then exchange the new link.
   const clearParty = useCallback(() => {
-    memory.scroll = 0;
-    flushSync(() => setDetail(null));
     commit(newLink(ref.current), true);
+    window.scrollTo(0, 0);
   }, [commit]);
 
   const exchange = useCallback(async () => {
@@ -101,13 +118,7 @@ export function Invitation() {
     else recheck();
 
     const onHash = () => { if (location.hash.length > 1) takeFragment(location.hash); };
-    const onPop = (e: PopStateEvent) => {
-      if (location.hash.length > 1) return takeFragment(location.hash);
-      const code = (e.state as { rm?: string; code?: string } | null)?.rm === 'detail' ? (e.state as { code: string }).code : null;
-      setDetail(code);
-      setCalm(Boolean(code));
-      if (!code) requestAnimationFrame(() => window.scrollTo(0, memory.scroll));
-    };
+    const onPop = () => { if (location.hash.length > 1) takeFragment(location.hash); };
     // Navigation API (where available) lets us clear the old party before a new link's URL commits.
     type Nav = { addEventListener: (t: string, f: (e: { destination: { url: string }; navigationType: string }) => void) => void; removeEventListener: (t: string, f: unknown) => void };
     const nav = (window as unknown as { navigation?: Nav }).navigation;
@@ -134,105 +145,67 @@ export function Invitation() {
       window.removeEventListener('pageshow', onShow);
       document.removeEventListener('visibilitychange', onVisible);
       nav?.removeEventListener('navigate', onNavigate);
-      setCalm(false);
     };
   }, [clearParty, exchange, recheck, takeFragment]);
 
-  // Preserve the reading position for browser Back from another section.
-  useLayoutEffect(() => {
-    if (memory.view && memory.scroll) {
-      const y = memory.scroll;
-      window.scrollTo(0, y);
-      requestAnimationFrame(() => window.scrollTo(0, y));
-      setTimeout(() => { if (Math.abs(window.scrollY - y) > 4 && !detailRef.current) window.scrollTo(0, y); }, 80);
-    }
-    // The router scrolls the next page to the top before this view unmounts, so stop
-    // recording as soon as a link away from the invitation is followed.
-    let leaving = false;
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (a && new URL(a.href, location.href).pathname !== '/i') leaving = true;
-    };
-    const onScroll = () => {
-      if (!leaving && !detailRef.current && location.pathname === '/i') memory.scroll = window.scrollY;
-    };
-    document.addEventListener('click', onClick, true);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      document.removeEventListener('click', onClick, true);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  const open = (code: string) => {
-    finishNames();
-    memory.scroll = window.scrollY;
-    history.pushState({ rm: 'detail', code }, '', '/i');
-    setDetail(code);
-    setCalm(true);
-    window.scrollTo(0, 0);
-  };
-  const back = () => history.back();
-
   const view = st.phase === 'ready' ? st.view : null;
-  const event = view && detail ? view.events.find(e => e.code === detail) : null;
+  useReveal(view);
+
+  const openOn = () => {
+    finishNames();
+    const next = document.querySelector('.hero + *');
+    const reduced = document.documentElement.getAttribute('data-motion') === 'reduced';
+    next?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+  };
+
+  const full = view?.experience === 'full' && view.full ? view.full : null;
 
   return (
-    <div className="column">
-      <Names />
-      <div className="party" aria-live="polite">
-        {view && event && <EventView e={event} onBack={back} />}
-        {view && !event && <Overview view={view} onOpen={open} />}
-        {st.phase === 'invalid' && <Gentle kind="invalid" />}
-        {st.phase === 'none' && <Gentle kind="none" />}
-        {st.phase === 'slow' && <Gentle kind="slow" />}
-        {st.phase === 'offline' && (
-          <div className="gentle" data-testid="invalid-offline">
-            <p>We could not reach the invitation just now. Your connection may have dropped.</p>
-            <button type="button" className="btn btn-main" data-testid="retry" onClick={() => (secret.current ? exchange() : recheck())}>Try again</button>
+    <div className={full ? 'invitation has-bar' : 'invitation'}>
+      <section className="hero" data-nav="home" aria-label="Rutu & Malav">
+        <CherryWash />
+        <Branch />
+        <TwigAcross className="hero-twig" />
+        {sample && <p className="demo" data-testid="demo-banner">Sample invitation · fictional guests</p>}
+        <div className="hero-inner">
+          <Address view={view} />
+          <Names />
+          <div className="party" aria-live="polite">
+            {view && <OpenOn view={view} onOpen={openOn} />}
+            {st.phase === 'invalid' && <Gentle kind="invalid" />}
+            {st.phase === 'none' && <Gentle kind="none" />}
+            {st.phase === 'slow' && <Gentle kind="slow" />}
+            {st.phase === 'offline' && (
+              <div className="gentle" data-testid="invalid-offline">
+                <p>We could not reach the invitation just now. Your connection may have dropped.</p>
+                <button type="button" className="btn btn-main" data-testid="retry" onClick={() => (secret.current ? exchange() : recheck())}>Try again</button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Overview({ view, onOpen }: { view: InvitationView; onOpen: (code: string) => void }) {
-  const only = view.single ? view.events[0] : null;
-  return (
-    <div className="overview">
-      <p className="salutation" data-testid="salutation">{view.salutation}</p>
-      <p className="welcome" data-testid="welcome">{view.welcome}</p>
-      {view.note && <p className="note">{view.note}</p>}
-      <p className="when-where" data-testid="when-where" data-role="date">{view.whenWhere}</p>
-      {view.today && (
-        <div className="today">
-          <p className="today-label">{view.today.state === 'now' ? 'Happening now' : 'Next'}</p>
-          <p className="today-name">{view.today.name}</p>
-          <p data-role="time">{view.today.timeLine}</p>
-          {view.today.directions && <a className="btn btn-main" href={view.today.directions} target="_blank" rel="noopener noreferrer">Directions</a>}
         </div>
+      </section>
+      {view && full && (
+        <>
+          <Dates full={full} />
+          <Countdown to={full.countdownTo} />
+          <Story cards={full.story} />
+          <Events events={view.events} today={view.today} />
+          <Venues venues={view.venues} />
+          <SaveImage view={view} />
+          <SignOff />
+          <Guide guide={full.guide} />
+          {view.visit && <Visit plan={view.visit} />}
+          <BottomBar />
+        </>
       )}
-      {only ? (
-        <section className="single" aria-label={only.name}>
-          <p className="single-name">{only.name}</p>
-          <p className="single-when" data-role="time">{only.when}</p>
-          <button type="button" className="btn btn-main single-action" data-testid="single-event-action" onClick={() => onOpen(only.code)}>
-            {view.single}
-          </button>
-        </section>
-      ) : (
-        <ol className="events">
-          {view.events.map(e => (
-            <li key={e.code} className="event-row" data-testid="event-row">
-              <button type="button" className="event-action" data-testid="event-action" onClick={() => onOpen(e.code)}>
-                <span className="event-name">{e.name}</span>
-                <span className="event-when" data-role="time">{e.when}</span>
-                <Arrow />
-              </button>
-            </li>
-          ))}
-        </ol>
+      {view && !full && (
+        <>
+          <Events events={view.events} today={view.today} />
+          <Venues venues={view.venues} />
+          {view.visit && <Visit plan={view.visit} />}
+          <SaveImage view={view} />
+          <SignOff />
+        </>
       )}
     </div>
   );

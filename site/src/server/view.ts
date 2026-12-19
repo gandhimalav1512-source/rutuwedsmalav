@@ -8,9 +8,9 @@ import places from '../../content/places.json';
 
 export { countdownTarget };
 
-// Draft opening lines, pending Rutu and Malav's approval (sign-off SO-HOSTS).
-const WELCOME_GROUP = 'We invite you all to celebrate our wedding with us.';
-const WELCOME_SOLO = 'We invite you to celebrate our wedding with us. It would mean so much to have you there.';
+// Malav's wording (19 Dec 2026), the same for one person, a couple or a family. It leads
+// straight into the names: "Dear Mehta family, / We are pleased to invite you to the wedding of / Rutu & Malav".
+const WELCOME = 'We are pleased to invite you to the wedding of';
 
 // Google Maps links to each venue's own listing (place ID), with the name and address as the query.
 const placeParam = (key: string, id?: string) => (id ? `&${key}=${encodeURIComponent(id)}` : '');
@@ -65,7 +65,7 @@ export function buildView(inv: Invitation, now = new Date()): InvitationView {
     experience: full ? 'full' : 'invite',
     name: nameOf(inv.salutation),
     salutation: inv.salutation,
-    welcome: inv.partySize > 1 ? WELCOME_GROUP : WELCOME_SOLO,
+    welcome: WELCOME,
     note: inv.note.trim() || null,
     whenWhere: datesLine(events, s.timeZone, s.city),
     events: events.map(e => detail(e, s.timeZone)),
