@@ -130,8 +130,8 @@ function sampler() {
     gu: op(q('names-gu')), en: op(q('names-en')),
     guText: q('names-gu')?.textContent?.trim() ?? null,
     enText: q('names-en')?.textContent?.trim() ?? null,
-    sal: op(q('salutation')), action: op(q('event-action') || q('single-event-action')),
-    namesRect: r(q('names')), actionRect: r(q('event-action') || q('single-event-action')),
+    sal: op(q('salutation')), action: op(q('event-calendar')),
+    namesRect: r(q('names')), actionRect: r(q('event-calendar')),
     text: document.body?.innerText?.slice(0, 4000) ?? '',
   };
 }
@@ -261,8 +261,9 @@ export async function runtimeChecks({ mode, guNames }) {
       // --- the first seconds (fresh device)
       let firstSamples = [];
       {
+        // Invite-only (RM003): the tier where the first function card sits right under the names.
         const c = await ctx(); const p = await c.newPage(); watch(p, 'first');
-        await openInvite(p, base, links.RM001);
+        await openInvite(p, base, links.RM003);
         firstSamples = await samples(p, 7000, 40);
         const s = firstSamples, d = [];
         const firstNames = s.find(x => x.gu > 0.05 || x.en > 0.05);
@@ -306,7 +307,7 @@ export async function runtimeChecks({ mode, guNames }) {
 
         // second visit on the same device starts in English
         await p.reload({ waitUntil: 'commit' });
-        await openInvite(p, base, links.RM001);
+        await openInvite(p, base, links.RM003);
         const s2 = await samples(p, 1500, 40);
         const first2 = s2.find(x => x.gu > 0.05 || x.en > 0.05);
         const d2 = [];
@@ -318,53 +319,84 @@ export async function runtimeChecks({ mode, guNames }) {
         await c.close();
       }
 
-      // --- fold, rows, single event, mid-transition
+      // --- fold, event cards, mid-transition (redesign of 19 Dec 2026: cards replace ruled rows)
       {
-        const c = await ctx(); const p = await c.newPage(); watch(p, 'fold');
-        await openInvite(p, base, links.RM001);
-        await p.waitForTimeout(3500);
         const d = [];
-        for (const id of ['names', 'salutation', 'welcome']) {
-          const b = await p.getByTestId(id).boundingBox().catch(() => null);
-          if (!b) d.push(`${id} not found`); else if (b.y < 0 || b.y + b.height > 844) d.push(`${id} is not fully in view at 390x844`);
+        for (const id of ['RM003', 'RM001']) {
+          const c = await ctx(); const p = await c.newPage(); watch(p, `fold-${id}`);
+          await openInvite(p, base, links[id]);
+          await p.waitForTimeout(3500);
+          for (const t of ['names', 'salutation', 'welcome']) {
+            const b = await p.getByTestId(t).boundingBox().catch(() => null);
+            if (!b) d.push(`${id}: ${t} not found`); else if (b.y < 0 || b.y + b.height > 844) d.push(`${id}: ${t} is not fully in view at 390x844`);
+          }
+          if (id === 'RM003') {
+            const fc = await p.getByTestId('event-card').first().boundingBox().catch(() => null);
+            if (!fc) d.push('RM003: no event card found');
+            else if (fc.y > 1.5 * 844) d.push(`RM003: the first function card starts ${Math.round(fc.y)}px down; keep it within about one and a half screens`);
+          }
+          await c.close();
         }
-        const fa = await p.getByTestId('event-action').first().boundingBox().catch(() => null);
-        if (!fa) d.push('no event action found'); else if (fa.y + fa.height > 844) d.push('first event action is below the fold at 390x844');
-        add('R-FOLD', d.length ? 'fail' : 'pass', 'At 390x844 the names, greeting, welcome and first event action fit in view', d);
-
-        const rows = await p.getByTestId('event-row').evaluateAll(els => els.map(el => {
-          const cs = getComputedStyle(el);
-          const line = Math.max(parseFloat(cs.borderTopWidth), parseFloat(cs.borderBottomWidth));
-          const time = el.querySelector('[data-role="time"]')?.textContent?.trim() || '';
-          return { text: el.innerText, line, time, arrow: /\u2192/.test(el.textContent) || !!el.querySelector('svg[data-arrow]') };
+        add('R-FOLD', d.length ? 'fail' : 'pass', 'At 390x844 the names, greeting and welcome fit in view; invite-only reaches its first function card quickly', d);
+      }
+      {
+        const c = await ctx(); const p = await c.newPage(); watch(p, 'cards');
+        await openInvite(p, base, links.RM001);
+        await p.getByTestId('event-card').first().waitFor({ state: 'attached', timeout: 6000 }).catch(() => {});
+        const cards = await p.getByTestId('event-card').evaluateAll(els => els.map(el => {
+          const q = s => el.querySelector(s);
+          const t = s => q(s)?.textContent?.trim() || '';
+          const h = s => q(s)?.getAttribute('href') || '';
+          const tg = s => q(s) ? { target: q(s).getAttribute('target'), rel: q(s).getAttribute('rel') || '' } : null;
+          return {
+            text: el.innerText, day: t('[data-role="day"]'), time: t('[data-role="time"]'), venue: t('[data-role="venue"]'),
+            ics: h('[data-testid="event-calendar"]'), google: h('[data-testid="event-google"]'), dir: h('[data-testid="event-directions"]'),
+            gTarget: tg('[data-testid="event-google"]'), dTarget: tg('[data-testid="event-directions"]'),
+          };
         }));
         const dr = [];
-        const names = rows.map(r => C.events.RM001.find(n => r.text.includes(n)) || '?');
-        if (JSON.stringify(names) !== JSON.stringify(C.events.RM001)) dr.push(`RM001 rows read ${names.join(', ')}; expected ${C.events.RM001.join(', ')} in order`);
-        rows.forEach((r, i) => {
-          if (!(r.line > 0 && r.line <= 1.5)) dr.push(`row ${i + 1} is not on a fine ruled line`);
-          if (!r.arrow) dr.push(`row ${i + 1} has no discreet arrow`);
-          if (!/(mon|tue|wed|thu|fri|sat|sun)/i.test(r.time) || !/\d{1,2}[:.]\d{2}|\d\s?(am|pm)/i.test(r.time)) dr.push(`row ${i + 1} lacks a day and time ("${r.time}")`);
+        const names = cards.map(r => C.events.RM001.find(n => r.text.includes(n)) || '?');
+        if (JSON.stringify(names) !== JSON.stringify(C.events.RM001)) dr.push(`RM001 cards read ${names.join(', ')}; expected ${C.events.RM001.join(', ')} in order`);
+        cards.forEach((r, i) => {
+          const n = `card ${i + 1}`;
+          if (!/(mon|tue|wed|thu|fri|sat|sun)/i.test(r.day)) dr.push(`${n} lacks a weekday ("${r.day}")`);
+          if (!/\d{1,2}[:.]\d{2}|\d\s?(am|pm)/i.test(r.time)) dr.push(`${n} lacks a time ("${r.time}")`);
+          if (!r.ics.split('?')[0].endsWith('.ics')) dr.push(`${n} has no Apple Calendar (.ics) link`);
+          if (!r.google.startsWith('https://calendar.google.com/')) dr.push(`${n} has no Google Calendar link`);
+          const tba = /to be announced/i.test(r.venue);
+          if (tba && r.dir) dr.push(`${n} offers Directions to a venue still to be announced`);
+          if (!tba && !r.dir.startsWith('https://www.google.com/maps/')) dr.push(`${n} has no Google Maps directions`);
+          for (const [k, tgt] of [['Google Calendar', r.gTarget], ['Directions', r.dTarget]]) {
+            if (tgt && (tgt.target !== '_blank' || !/noreferrer/.test(tgt.rel))) dr.push(`${n}: ${k} should open a new tab with rel="noreferrer"`);
+          }
         });
         await c.close();
         const c2 = await ctx(); const p2 = await c2.newPage(); watch(p2, 'solo');
         await openInvite(p2, base, links.RM002);
-        await p2.waitForTimeout(3000);
-        const solo = await p2.getByTestId('single-event-action').textContent().catch(() => null);
-        if ((solo || '').trim() !== 'View wedding details') dr.push(`solo invitation action reads "${solo}"; expected "View wedding details"`);
-        if (await p2.getByTestId('event-row').count() > 1) dr.push('solo invitation shows a list of events');
-        add('R-EVENT-ROWS', dr.length ? 'fail' : 'pass', 'Events on fine ruled lines with arrow and day/time; one event gets "View wedding details"', dr);
+        await p2.getByTestId('event-card').first().waitFor({ state: 'attached', timeout: 6000 }).catch(() => {});
+        const n2 = await p2.getByTestId('event-card').count();
+        if (n2 !== 1) dr.push(`RM002 shows ${n2} function cards; expected exactly one, the Wedding`);
+        add('R-EVENT-CARDS', dr.length ? 'fail' : 'pass', 'One card per function in order, with weekday, time, Apple Calendar, Google Calendar and Google Maps directions', dr);
         await c2.close();
 
         const c3 = await ctx(); const p3 = await c3.newPage(); watch(p3, 'mid');
-        await openInvite(p3, base, links.RM001);
-        await p3.getByTestId('event-action').first().waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
-        await p3.waitForTimeout(400);
+        await openInvite(p3, base, links.RM003);
+        const cal = p3.getByTestId('event-calendar').first();
         const dm = [];
-        try { await p3.getByTestId('event-action').first().click({ timeout: 1500 }); } catch { dm.push('event action could not be clicked during the name transition'); }
-        const opened = await p3.getByTestId('event-detail').waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false);
-        if (!opened) dm.push('event detail did not open during the name transition');
-        add('R-MID-TRANSITION', dm.length ? 'fail' : 'pass', 'Event buttons work immediately, even mid-transition', dm);
+        const seen = await cal.waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
+        if (!seen) dm.push('the first card\'s Apple Calendar link never became visible');
+        else {
+          await p3.waitForTimeout(400);
+          const hit = await cal.evaluate(el => {
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const b = el.getBoundingClientRect();
+            const h = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            return { ok: !!h && (h === el || el.contains(h)), href: el.getAttribute('href') || '' };
+          }).catch(() => ({ ok: false, href: '' }));
+          if (!hit.ok) dm.push('the first card\'s Apple Calendar link is covered during the name transition');
+          if (!hit.href.split('?')[0].endsWith('.ics')) dm.push('the first card\'s Apple Calendar link is not an .ics file');
+        }
+        add('R-MID-TRANSITION', dm.length ? 'fail' : 'pass', 'Calendar links work immediately, even mid-transition', dm);
         await c3.close();
       }
 
@@ -478,12 +510,13 @@ export async function runtimeChecks({ mode, guNames }) {
 
         // contrast on the painted background, with motion paused so petals do not interfere
         await p.getByTestId('pause-flowers').click().catch(() => {});
-        await p.addStyleTag({ content: '[data-qa-hide],[data-qa-hide] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}' });
+        // Petals drift past text and never rest on it; measure against the painted page itself.
+        await p.evaluate(() => { const st = document.createElement('style'); st.id = 'qa-contrast'; st.textContent = '[data-qa-hide],[data-qa-hide] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}[data-layer="blossoms"]{visibility:hidden!important}'; document.head.appendChild(st); });
         const dc = [];
         const targets = await p.evaluate(() => {
           const out = [];
           let i = 0;
-          for (const el of document.querySelectorAll('[data-testid="names-en"], [data-testid="salutation"], [data-testid="welcome"], [data-testid="when-where"], [data-testid="event-row"], [data-testid="nav"] a, [data-testid="pause-flowers"], button, a')) {
+          for (const el of document.querySelectorAll('[data-testid="names-en"], [data-testid="salutation"], [data-testid="welcome"], [data-testid="when-where"], [data-testid="event-card"], [data-testid="nav"] a, [data-testid="nav"] button, [data-testid="pause-flowers"], button, a')) {
             const b = el.getBoundingClientRect();
             if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || !el.innerText?.trim()) continue;
             const cs = getComputedStyle(el);
@@ -512,31 +545,41 @@ export async function runtimeChecks({ mode, guNames }) {
           if (t.alpha < 1) dc.push(`${t.label}: text colour is translucent (alpha ${t.alpha}); contrast cannot be guaranteed`);
           if (worst < needRatio) dc.push(`${t.label}: contrast ${worst.toFixed(2)}:1 on the painted background, needs ${needRatio}:1`);
         }
+        await p.evaluate(() => document.getElementById('qa-contrast')?.remove());
         add('R-CONTRAST', dc.length ? 'fail' : 'pass', 'Reading contrast measured on the actual painted background', dc);
         await p.getByTestId('pause-flowers').click().catch(() => {});
 
-        // navigation
+        // navigation: full invitations get a text-only bottom bar that scrolls within the page
         const dn = [];
         const navLinks = await p.getByTestId('nav').locator('a, button').allInnerTexts().catch(() => []);
-        const allowed = ['Invitation', 'Our Story', 'Trivia'];
+        const want = ['Home', 'Story', 'Events', 'Venue'];
         const clean = navLinks.map(x => x.trim()).filter(Boolean);
-        if (!clean.length) dn.push('no small text navigation (data-testid=nav)');
-        if (clean.some(x => !allowed.includes(x))) dn.push(`navigation reads ${clean.join(' · ')}; allowed: ${allowed.join(' · ')}`);
-        if (clean[0] && clean[0] !== 'Invitation') dn.push('Invitation must come first');
-        const order = clean.map(x => allowed.indexOf(x));
-        if (order.some((x, i) => i && x < order[i - 1])) dn.push('navigation is out of order');
-        if (clean.length > 1) {
-          await p.evaluate(() => window.scrollTo(0, 300));
-          const y0 = await p.evaluate(() => scrollY);
-          await p.getByTestId('nav').getByText(clean[1], { exact: true }).click();
-          await p.waitForTimeout(800);
-          await p.goBack();
-          await p.waitForTimeout(1200);
-          const y1 = await p.evaluate(() => scrollY);
-          if (Math.abs(y1 - y0) > 8) dn.push(`browser Back did not preserve scroll (${y0} -> ${y1})`);
-          if (!(await p.getByTestId('salutation').isVisible().catch(() => false))) dn.push('browser Back did not return to the invitation');
+        if (JSON.stringify(clean) !== JSON.stringify(want)) dn.push(`bottom bar reads ${clean.join(' · ') || 'nothing'}; expected ${want.join(' · ')}`);
+        if (clean.includes('Events')) {
+          await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          const h0 = await p.evaluate(() => location.href);
+          await p.getByTestId('nav').getByText('Events', { exact: true }).click();
+          let inView = false;
+          for (let k = 0; k < 12 && !inView; k++) {
+            await p.waitForTimeout(100);
+            inView = await p.getByTestId('events').evaluate(el => { const b = el.getBoundingClientRect(); return b.top < innerHeight * 0.5 && b.bottom > 0; }).catch(() => false);
+          }
+          if (!inView) dn.push('"Events" did not bring the celebrations into view within 1.2s');
+          if (await p.evaluate(() => location.href) !== h0) dn.push('the bottom bar changed the address (hash or page)');
+          await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }
-        add('R-NAV', dn.length ? 'fail' : 'pass', 'Small text navigation: Invitation · Our Story · Trivia, Back works and keeps scroll', dn);
+        const ext = await p.locator('a[href]').evaluateAll(as => as.filter(a => /^https?:/.test(a.href) && new URL(a.href).origin !== location.origin)
+          .map(a => ({ href: a.href.slice(0, 50), target: a.getAttribute('target'), rel: a.getAttribute('rel') || '' })));
+        const badExt = ext.find(a => a.target !== '_blank' || !/noreferrer/.test(a.rel));
+        if (badExt) dn.push(`${badExt.href} should open in a new tab with rel="noreferrer", so the invitation stays open`);
+        {
+          const ci = await ctx(); const pi = await ci.newPage(); watch(pi, 'nav-invite');
+          await openInvite(pi, base, links.RM003);
+          await pi.getByTestId('salutation').waitFor({ timeout: 6000 }).catch(() => {});
+          if (await pi.getByTestId('nav').count()) dn.push('the invite-only invitation shows the bottom bar');
+          await ci.close();
+        }
+        add('R-NAV', dn.length ? 'fail' : 'pass', 'Full invitations: bottom bar Home · Story · Events · Venue scrolls in place; outside links open a new tab; invite-only has no bar', dn);
 
         // motion
         const dmo = [];
@@ -553,10 +596,26 @@ export async function runtimeChecks({ mode, guNames }) {
         const anim = [];
         for (let k = 0; k < 20; k++) {
           petalSamples.push(await p.evaluate(() => {
+            const layer = document.querySelector('[data-layer="blossoms"]');
             const vis = [...document.querySelectorAll('[data-petal]')].filter(el => { const b = el.getBoundingClientRect(); const o = parseFloat(getComputedStyle(el).opacity); return o > 0.05 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; });
-            const textBoxes = [...document.querySelectorAll('[data-testid="names"], [data-testid="salutation"], [data-testid="welcome"], [data-testid="when-where"], [data-testid="event-row"], [data-testid="single-event-action"]')].map(e => e.getBoundingClientRect());
-            const crossing = vis.filter(el => { const b = el.getBoundingClientRect(); return textBoxes.some(t => b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top); }).length;
-            return { n: vis.length, crossing };
+            // Hit-test the text with the blossom layer made hittable: anything from that layer
+            // answering on top of the words means petals are painted above text.
+            let above = 0;
+            if (layer) {
+              const st = document.createElement('style');
+              st.textContent = '[data-layer="blossoms"],[data-layer="blossoms"] *{pointer-events:auto!important}';
+              document.head.appendChild(st);
+              for (const el of document.querySelectorAll('[data-testid="names"], [data-testid="salutation"], [data-testid="welcome"], [data-testid="when-where"], [data-testid="event-card"]')) {
+                const b = el.getBoundingClientRect();
+                if (b.bottom < 0 || b.top > innerHeight || !b.width) continue;
+                for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.3, 0.7]) {
+                  const h = document.elementFromPoint(b.x + b.width * fx, b.y + b.height * fy);
+                  if (h && layer.contains(h)) above++;
+                }
+              }
+              st.remove();
+            }
+            return { n: vis.length, above, outside: vis.filter(el => !layer || !layer.contains(el)).length };
           }));
           if (k === 0) anim.push(...await p.evaluate(() => document.getAnimations().map(a => {
             const t = a.effect?.target;
@@ -566,16 +625,18 @@ export async function runtimeChecks({ mode, guNames }) {
           await p.waitForTimeout(1000);
         }
         const maxN = Math.max(...petalSamples.map(x => x.n));
-        if (maxN > 5) dmo.push(`up to ${maxN} petals visible at once on a phone; keep it to about 2-5`);
-        if (maxN < 2) dmo.push(`at most ${maxN} petal visible over 20s; the brief asks for roughly 2-5`);
-        const cross = petalSamples.reduce((a, x) => a + x.crossing, 0);
-        if (cross) dmo.push(`petals crossed text ${cross} times in 20s; keep a quiet zone around text`);
+        const M = C.motion;
+        if (maxN > M.petalsMax) dmo.push(`up to ${maxN} petals visible at once on a phone; keep it to ${M.petalsMin}-${M.petalsMax}`);
+        if (maxN < M.petalsMin) dmo.push(`at most ${maxN} petals visible over 20s; Malav asked for a fuller fall (${M.petalsMin}-${M.petalsMax})`);
+        const above = petalSamples.reduce((a, x) => a + x.above, 0);
+        if (above) dmo.push(`petals were painted above text ${above} times in 20s; keep the blossom layer behind all text`);
+        if (petalSamples.some(x => x.outside)) dmo.push('a petal sits outside the blossom layer (data-layer="blossoms")');
         const badProps = anim.filter(a => a.props.some(k => !['offset', 'easing', 'composite', 'computedOffset', 'transform', 'opacity'].includes(k)));
         if (badProps.length) dmo.push(`animations change ${[...new Set(badProps.flatMap(a => a.props))].join(', ')}; only transform and opacity`);
         const petalDur = anim.filter(a => a.petal && typeof a.dur === 'number' && a.dur > 3000);
         for (const a of petalDur) if (a.dur < 10000 || a.dur > 22000) { dmo.push(`a petal descent lasts ${Math.round(a.dur / 1000)}s; use 10-22s`); break; }
         if (anim.some(a => a.petal && a.it === Infinity)) dmo.push('a petal loops forever; stagger entries so there is no visible loop reset');
-        if (anim.length > 24) dmo.push(`${anim.length} animations running; keep a bounded number of layers`);
+        if (anim.length > M.maxAnimations) dmo.push(`${anim.length} animations running; keep a bounded number of layers (at most ${M.maxAnimations})`);
         const iris = anim.filter(a => a.art === 'iris');
         for (const a of iris) {
           const degs = [...a.kf.matchAll(/rotate\((-?[\d.]+)deg\)/g)].map(x => Math.abs(+x[1]));
@@ -600,16 +661,7 @@ export async function runtimeChecks({ mode, guNames }) {
         const runningHidden = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.target?.closest?.('[data-petal],[data-art]')).length);
         if (runningHidden) dmo.push(`${runningHidden} flower animations keep running on a hidden tab`);
         await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-        // calm while reading details
-        const act = p.getByTestId('event-action').first();
-        if (await act.isVisible().catch(() => false)) {
-          await act.click();
-          await p.waitForTimeout(600);
-          const st = await p.evaluate(() => document.documentElement.dataset.motion);
-          if (!['calm', 'paused'].includes(st)) dmo.push(`motion is "${st}" while reading event details; ease it down ("calm")`);
-          if (!(await p.getByTestId('pause-flowers').isVisible().catch(() => false))) dmo.push('"Pause flowers" disappears in the event view');
-        }
-        add('R-MOTION', dmo.length ? 'fail' : 'pass', 'One quiet breeze: 2-5 petals, 10-22s, transform/opacity only, quiet zone, pause, hidden-tab stop, calm while reading', dmo);
+        add('R-MOTION', dmo.length ? 'fail' : 'pass', `A fuller blossom fall (${M.petalsMin}-${M.petalsMax} on a phone), 10-22s, transform/opacity only, always behind text, pause, hidden-tab stop`, dmo);
         await c.close();
       }
 
@@ -629,37 +681,124 @@ export async function runtimeChecks({ mode, guNames }) {
         const running = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
         if (running) d.push(`${running} animations still run with reduced motion`);
         if (await p.locator('[data-petal]').count() && await p.locator('[data-petal]').evaluateAll(els => els.some(e => parseFloat(getComputedStyle(e).opacity) > 0.05))) d.push('loose petals are shown in reduced motion');
-        if (!(await p.getByTestId('event-action').first().isVisible().catch(() => false))) d.push('event actions missing in reduced motion');
-        const storyUrl = base + C.routes.story;
-        const sr = await p.goto(storyUrl).catch(() => null);
-        if (sr && sr.status() < 400) {
-          const st = await p.locator('[data-art="cereus"]').getAttribute('data-state').catch(() => null);
-          if (st !== 'open') d.push('the story does not show the fully open cereus in reduced motion');
-        }
+        if (!(await p.getByTestId('event-calendar').first().isVisible().catch(() => false))) d.push('function card actions missing in reduced motion');
+        const story = p.getByTestId('story');
+        if (await story.count()) {
+          await story.scrollIntoViewIfNeeded().catch(() => {});
+          await p.waitForTimeout(300);
+          const st = await p.getByTestId('story-card').last().locator('[data-art="cereus"]').getAttribute('data-state').catch(() => null);
+          if (st !== 'open') d.push('the last story card does not show the fully open cereus in reduced motion');
+        } else d.push('no story section on a full invitation in reduced motion');
         add('R-REDUCED', d.length ? 'fail' : 'pass', 'Reduced motion: still art, one instant name change, open cereus, all content kept', d);
         await c.close();
       }
 
       // --- no overlay, demo banner
       {
-        const c = await ctx(); const p = await c.newPage(); watch(p, 'overlay');
-        await openInvite(p, base, links.RM002);
-        await p.waitForTimeout(1500);
         const d = [];
-        const blocked = await p.evaluate(() => {
-          const el = document.querySelector('[data-testid="single-event-action"], [data-testid="event-action"]');
-          if (!el) return 'no event action';
-          const b = el.getBoundingClientRect();
-          const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
-          return hit && (hit === el || el.contains(hit)) ? '' : 'event action is covered by another layer';
-        });
-        if (blocked) d.push(blocked);
-        if (await p.locator('audio, video, iframe').count()) d.push('audio, video or iframe on the invitation');
-        if (await p.locator('[role="dialog"]:visible').count()) d.push('a dialog covers the invitation on load');
-        if (/loading/i.test(await p.evaluate(() => document.body.innerText))) d.push('a "Loading" message is shown');
-        add('R-NO-OVERLAY', d.length ? 'fail' : 'pass', 'No gate, overlay, sound or loading ritual over the invitation', d);
-        const banner = await p.getByTestId('demo-banner').innerText().catch(() => '');
+        let banner = '';
+        for (const id of ['RM003', 'RM001']) {
+          const c = await ctx(); const p = await c.newPage(); watch(p, `overlay-${id}`);
+          await openInvite(p, base, links[id]);
+          await p.waitForTimeout(1500);
+          const blocked = await p.evaluate(() => {
+            const el = document.querySelector('[data-testid="event-calendar"]');
+            if (!el) return 'no function card action';
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const b = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            return hit && (hit === el || el.contains(hit)) ? '' : 'a function card action is covered by another layer';
+          });
+          if (blocked) d.push(`${id}: ${blocked}`);
+          if (await p.locator('audio, video, iframe').count()) d.push(`${id}: audio, video or iframe on the invitation`);
+          if (await p.locator('[role="dialog"]:visible').count()) d.push(`${id}: a dialog covers the invitation on load`);
+          if (/loading/i.test(await p.evaluate(() => document.body.innerText))) d.push(`${id}: a "Loading" message is shown`);
+          if (id === 'RM003') banner = await p.getByTestId('demo-banner').innerText().catch(() => '');
+          await c.close();
+        }
+        add('R-NO-OVERLAY', d.length ? 'fail' : 'pass', 'No question, gate, overlay, sound or loading ritual before the invitation', d);
         add('R-DEMO-BANNER', /sample|demo/i.test(banner) ? 'pass' : 'fail', 'Demo data is clearly labelled as simulated', /sample|demo/i.test(banner) ? [] : ['no visible "Sample data" label while DATA_MODE=demo']);
+      }
+
+      // --- two tiers and the visitors' plan, decided by the server for each invitation
+      {
+        const d = [];
+        for (const id of ['RM001', 'RM002', 'RM003', 'RM004']) {
+          const c = await ctx(); const p = await c.newPage(); watch(p, `tier-${id}`);
+          const bodies = [];
+          p.on('response', async r => { try { if (new URL(r.url()).pathname.startsWith('/api/')) bodies.push(await r.text()); } catch {} });
+          await openInvite(p, base, links[id]);
+          await p.getByTestId('salutation').waitFor({ timeout: 6000 }).catch(() => {});
+          await p.waitForTimeout(800);
+          const has = await p.evaluate(ids => Object.fromEntries(ids.map(t => [t, !!document.querySelector(`[data-testid="${t}"]`)])), ['story', 'countdown', 'guide', 'nav', 'dates', 'visit']);
+          const all = bodies.join('\n');
+          const full = C.tiers[id] === 'full';
+          for (const t of ['story', 'guide', 'nav', 'dates']) {
+            if (full && !has[t]) d.push(`${id} is a full invitation but shows no ${t}`);
+            if (!full && has[t]) d.push(`${id} is invite-only but shows ${t}`);
+          }
+          if (!full && has.countdown) d.push(`${id} is invite-only but shows a countdown`);
+          if (!full) for (const k of ['"story":', '"guide":', '"countdownTo":']) if (all.includes(k)) d.push(`${id} is invite-only but the server sent ${k.slice(0, -1)}`);
+          if (full && !all.includes('"story":')) d.push(`${id}: the server did not send the story`);
+          const visiting = !!C.visiting[id];
+          if (visiting && !has.visit) d.push(`${id} is coming from outside Ahmedabad but has no "Your days in Ahmedabad"`);
+          if (!visiting && (has.visit || /"visit":\{/.test(all))) d.push(`${id} is not marked as visiting but received the places plan`);
+          const forbid = C.visitForbidden[id];
+          if (visiting && has.visit && forbid) {
+            const days = await p.getByTestId('visit-day').evaluateAll(els => els.map(el => ({
+              day: el.querySelector('[data-role="day"]')?.textContent || '',
+              slots: [...el.querySelectorAll('[data-testid="visit-place"]')].map(x => x.getAttribute('data-slot')),
+              maps: [...el.querySelectorAll('[data-testid="visit-maps"]')].map(x => x.getAttribute('href') || ''),
+            })));
+            for (const [day, bad] of Object.entries(forbid)) {
+              const card = days.find(x => x.day.includes(day));
+              if (!card) { d.push(`${id}: no "${day}" card in "Your days in Ahmedabad"`); continue; }
+              const clash = card.slots.filter(s => bad.includes(s));
+              if (clash.length) d.push(`${id}: ${day} suggests a ${clash.join(', ')} outing while one of their functions is on`);
+            }
+            if (days.some(x => x.maps.some(h => !h.startsWith('https://www.google.com/maps/')))) d.push(`${id}: a place links somewhere other than Google Maps`);
+          }
+          await c.close();
+        }
+        {
+          const c = await ctx(); const p = await c.newPage(); watch(p, 'tier-switch');
+          await openInvite(p, base, links.RM003);
+          await p.getByTestId('salutation').waitFor({ timeout: 6000 }).catch(() => {});
+          await openInvite(p, base, links.RM001);
+          const s = await samples(p, 3000, 50);
+          if (s.some(x => x.text.includes(C.salutations.RM003))) d.push("RM003's greeting was still visible after opening RM001's link");
+          if (!(await p.getByTestId('story').count())) d.push('the full invitation opened after an invite-only one shows no story');
+          await c.close();
+        }
+        add('R-TIERS', d.length ? 'fail' : 'pass', "Full or invite-only, and the visitors' plan, are decided by the server for each invitation", d);
+      }
+
+      // --- save the invitation as an image
+      {
+        const c = await ctx({ acceptDownloads: true }); const p = await c.newPage(); watch(p, 'save-image');
+        await openInvite(p, base, links.RM002);
+        const d = [];
+        const btn = p.getByTestId('save-image');
+        if (!(await btn.waitFor({ timeout: 6000 }).then(() => true, () => false))) d.push('no "Save as image" button');
+        else {
+          const label = (await btn.innerText()).trim();
+          if (!/save as image/i.test(label)) d.push(`the button reads "${label}"`);
+          await btn.scrollIntoViewIfNeeded().catch(() => {});
+          const dl = p.waitForEvent('download', { timeout: 10000 }).catch(() => null);
+          await btn.click().catch(() => d.push('"Save as image" could not be clicked'));
+          const got = await dl;
+          if (!got) d.push('"Save as image" gave no file on a browser without a share sheet');
+          else {
+            if (got.suggestedFilename() !== 'rutu-malav-invitation.png') d.push(`the file is named ${got.suggestedFilename()}`);
+            const buf = fs.readFileSync(await got.path());
+            if (buf.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') d.push('the file is not a PNG');
+            else {
+              const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+              if (w < 1080 || h < 1350) d.push(`the image is ${w}x${h}; it needs at least 1080x1350 for a phone's photos`);
+            }
+          }
+        }
+        add('R-SAVE-IMAGE', d.length ? 'fail' : 'pass', 'Save as image gives a portrait PNG of this invitation, even without a share sheet', d);
         await c.close();
       }
 
@@ -672,7 +811,7 @@ export async function runtimeChecks({ mode, guNames }) {
         await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
         await openInvite(p, base, links.RM001);
         await p.waitForTimeout(6000);
-        await p.getByTestId('event-action').first().click().catch(() => {});
+        await p.getByTestId('nav').getByText('Events', { exact: true }).click().catch(() => {});
         await p.waitForTimeout(800);
         const m = await p.evaluate(() => window.__qa);
         const d = [];
