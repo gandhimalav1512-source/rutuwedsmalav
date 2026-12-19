@@ -1,0 +1,16 @@
+Photographs used on the first screen (hero + gate) of the design sample.
+Both are free to use under the Unsplash License (https://unsplash.com/license): commercial use allowed,
+no attribution required (credited here as a courtesy). Licence status checked on each photo page on 2026-12-19.
+
+peony-1100.jpg, peony-2000.jpg
+  "Pink roses in white background" (pink peonies on white) by Fallon Michael
+  https://unsplash.com/photos/pink-roses-in-white-background-DTpKjgHpHj4
+  Source file: https://images.unsplash.com/photo-1579664872746-55e2a805d705
+
+sweetpea-560.jpg, sweetpea-1000.jpg
+  "A bunch of pink flowers on a white background" (sweet peas) by Natalie Kinnear (@nataliekinnear)
+  https://unsplash.com/photos/a-bunch-of-pink-flowers-on-a-white-background-DBuWV2l2DPU
+  Source file: https://images.unsplash.com/photo-1685969116188-ed5ad852a97a
+
+Edits made: cropped, background flattened to white, cast shadows softened, slight warm grade, resized.
+paper.jpg is generated noise (no third-party source).

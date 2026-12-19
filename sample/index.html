@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#3a2a6a">
+  <meta name="theme-color" content="#f6f0e6">
   <title>Rutu &amp; Malav · The Garden (design sample)</title>
   <meta name="description" content="A design sample of the Rutu & Malav wedding website.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
@@ -19,26 +19,14 @@
 
   <!-- ============ THE HERO: one garden scene, dusk until the gate opens, then dawn ============ -->
   <header id="home" class="hero">
-    <div class="sky"></div>
-    <div class="sun"></div>
-    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-    <svg class="scenery" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="gHill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7b1e6"/><stop offset="1" stop-color="#d9cdf0"/></linearGradient>
-        <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9a8"/><stop offset="1" stop-color="#b6c7b4"/></linearGradient>
-        <linearGradient id="gLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7c6f4"/><stop offset=".5" stop-color="#a8b4ee"/><stop offset="1" stop-color="#8e9fe0"/></linearGradient>
-        <radialGradient id="gSunCol"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset=".6" stop-color="#fff6d8" stop-opacity=".25"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path d="M0 250C120 205 230 215 340 245C460 275 560 195 700 190C840 185 940 255 1080 240C1220 225 1330 180 1460 205C1530 218 1580 235 1600 240V330H0Z" fill="url(#gHill1)"/>
-      <path d="M0 290C140 255 270 285 410 270C560 252 650 300 820 288C990 276 1100 240 1260 262C1400 281 1520 275 1600 262V340H0Z" fill="url(#gHill2)" opacity=".85"/>
-      <rect y="300" width="1600" height="300" fill="url(#gLake)"/>
-      <ellipse cx="800" cy="420" rx="130" ry="260" fill="url(#gSunCol)"/>
-      <g stroke="#fff" stroke-linecap="round" opacity=".55" fill="none" id="ripples"></g>
-    </svg>
-    <div class="layer l-far" data-p="0.06"><div id="mFar"></div></div>
-    <div class="layer l-mid" data-p="0.14"><div id="mMid"></div></div>
-    <div class="arch-wrap" data-p="0.03">
-      <div id="archSvg" class="arch"></div>
+    <!-- Real photographed flowers laid on warm paper (see img/CREDITS.txt). The photos are shot on white,
+         so `multiply` lets them sit on the paper with their own natural shadows. -->
+    <div class="paper" aria-hidden="true"></div>
+    <div class="light" aria-hidden="true"></div>
+    <div class="bloom b-pea" data-p="0.05" aria-hidden="true"><img src="img/sweetpea-560.jpg" srcset="img/sweetpea-560.jpg 560w, img/sweetpea-1000.jpg 1000w" sizes="(min-width: 900px) 24vw, 46vw" alt="" decoding="async"></div>
+    <div class="bloom b-peony" data-p="0.12" aria-hidden="true"><img src="img/peony-1100.jpg" srcset="img/peony-1100.jpg 1100w, img/peony-2000.jpg 2000w" sizes="(min-width: 900px) 58vw, 120vw" alt="" decoding="async" fetchpriority="high"></div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="hero-wrap">
       <div class="hero-text" id="heroText">
         <p class="hello" id="hello">Welcome, friend</p>
         <p class="eyebrow">The wedding of</p>
@@ -50,14 +38,10 @@
         <button class="swap" id="swap" type="button">Not you? Change guest</button>
       </div>
     </div>
-    <div class="layer l-near" data-p="0.26"><div id="mNear"></div></div>
-    <div class="layer l-near2" data-p="0.3"><div id="mNear2"></div></div>
-    <div class="dusk" aria-hidden="true"></div>
   </header>
 
   <!-- ============ THE GATE ============ -->
   <section class="gate" id="gate" aria-label="Welcome">
-    <canvas id="flies" aria-hidden="true"></canvas>
     <div class="gate-card">
       <div class="step on" data-step="1">
         <p class="eyebrow">Before we open the garden gate…</p>

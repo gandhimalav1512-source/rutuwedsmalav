@@ -51,15 +51,8 @@
   function lazy(el, fn) { el._build = fn; if (lazyIO) lazyIO.observe(el); else fn(); }
   var mview = function (inner) { return "<svg" + NS + ' viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">' + inner + "</svg>"; };
 
-  put($("#archSvg"), F.arch(ARCH.seed, ARCH.w, ARCH.h, { vb: "-95 -90 630 835", w: 630, h: 835 }));   // extra headroom so the crown flowers are never clipped
-  var m1 = F.meadow(11);
-  put($("#mFar"), mview(m1.far)); put($("#mMid"), mview(m1.mid)); put($("#mNear"), mview(m1.near)); put($("#mNear2"), mview(m1.near2));
+  /* The first screen is photographic (index.html .hero); the drawn meadow now only appears lower down. */
   lazy($("#cMeadow"), function () { var m = F.meadow(31); put($("#cMeadow"), mview(m.mid + m.near + m.near2)); });
-  (function ripples() {
-    var g = "", i; for (i = 0; i < 46; i++) { var y = 318 + Math.pow(Math.random(), 1.4) * 270, x = rand(0, 1600), l = rand(50, 220) * (0.5 + (y - 300) / 300);
-      g += '<path d="M' + x.toFixed(0) + " " + y.toFixed(0) + "h" + l.toFixed(0) + '" stroke-width="' + (1 + (y - 300) / 150).toFixed(1) + '"/>'; }
-    $("#ripples").innerHTML = g;
-  })();
   $$("[data-div]").forEach(function (d) { lazy(d, function () { put(d, F.divider(+d.dataset.div, 800)); }); });
   $$("[data-bq]").forEach(function (d) { lazy(d, function () { put(d, F.bouquet(+d.dataset.seed, d.dataset.bq, 420, 340)); }); });
 
@@ -170,11 +163,11 @@
     if (instant) body.classList.add("noanim");
     body.classList.remove("gated"); personalise(); window.scrollTo(0, 0); if (!instant) burst();
     if (instant) requestAnimationFrame(function () { body.classList.remove("noanim"); });
-    petalsOn = true;
+    petalsOn = true; wake();
   }
   function closeGate() {
     body.classList.add("gated"); step(1); nameIn.value = ""; $$(".opts button").forEach(function (b) { b.classList.remove("pick"); }); $(".opts").classList.remove("done"); $("#reply").innerHTML = "&nbsp;";
-    try { sessionStorage.removeItem("rm_guest"); } catch (e) {} guest = null; window.scrollTo(0, 0); startFlies(); petalsOn = false; setTimeout(function () { nameIn.focus({ preventScroll: true }); }, 400);
+    try { sessionStorage.removeItem("rm_guest"); } catch (e) {} guest = null; window.scrollTo(0, 0); petalsOn = false; setTimeout(function () { nameIn.focus({ preventScroll: true }); }, 400);
   }
   $("#nameForm").addEventListener("submit", function (e) {
     e.preventDefault(); var n = nameIn.value.trim().replace(/\s+/g, " ");
@@ -192,52 +185,41 @@
   });
   $("#swap").onclick = closeGate; $("#swap2").onclick = closeGate;
 
-  /* ===================== FIREFLIES (gate) ===================== */
-  var fl = $("#flies"), fx = fl.getContext("2d"), flies = [], FW, FH, fdpr, flyRaf = 0, flyStop = 0;
-  function fsize() { fdpr = Math.min(devicePixelRatio || 1, 2); FW = fl.width = Math.round(innerWidth * fdpr); FH = fl.height = Math.round(innerHeight * fdpr); }
-  fsize(); addEventListener("resize", function () { fsize(); sizePetals(); });
-  for (var fi = 0; fi < 46; fi++) flies.push({ x: Math.random(), y: Math.random(), r: rand(1.2, 3.2), vx: rand(-.0004, .0004), vy: rand(-.0006, .0002), ph: rand(0, 6.3), sp: rand(.6, 1.6) });
-  function flyLoop(t) {
-    fx.clearRect(0, 0, FW, FH); fx.globalCompositeOperation = "lighter";
-    flies.forEach(function (f) {
-      f.x += f.vx + Math.sin(t / 1800 + f.ph) * .0002; f.y += f.vy; if (f.y < -.05) f.y = 1.05; if (f.x < -.05) f.x = 1.05; if (f.x > 1.05) f.x = -.05;
-      var a = .35 + .65 * Math.max(0, Math.sin(t / 700 * f.sp + f.ph)), r = f.r * fdpr * 5;
-      var g = fx.createRadialGradient(f.x * FW, f.y * FH, 0, f.x * FW, f.y * FH, r); g.addColorStop(0, "rgba(255,236,170," + a + ")"); g.addColorStop(.25, "rgba(255,214,150," + a * .45 + ")"); g.addColorStop(1, "rgba(255,200,140,0)");
-      fx.fillStyle = g; fx.beginPath(); fx.arc(f.x * FW, f.y * FH, r, 0, 6.283); fx.fill();
-    });
-    fx.globalCompositeOperation = "source-over";
-    if (!body.classList.contains("gated") && !flyStop) flyStop = t + 3800;
-    if (flyStop && t > flyStop) { flyRaf = 0; flyStop = 0; fx.clearRect(0, 0, FW, FH); return; }
-    flyRaf = requestAnimationFrame(flyLoop);
-  }
-  function startFlies() { flyStop = 0; if (!flyRaf && !reduce) flyRaf = requestAnimationFrame(flyLoop); }
-  if (!(guest && guest.name)) startFlies();
-
-  /* ===================== PETALS ===================== */
-  var pc = $("#petals"), px = pc.getContext("2d"), PW, PH, pdpr, parts = [], petalsOn = false, want = 16;
-  var petal = new Path2D("M0 -9C7 -9 9 0 0 11C-9 0 -7 -9 0 -9Z"), PCOL = ["#f8adc8", "#fbd3dd", "#ffffff", "#cbc3f5", "#e3699a", "#f6e3a0"];
-  function sizePetals() { pdpr = Math.min(devicePixelRatio || 1, 2); PW = pc.width = Math.round(innerWidth * pdpr); PH = pc.height = Math.round(innerHeight * pdpr); want = innerWidth < 600 ? 11 : 20; }
-  sizePetals();
+  /* ===================== PETALS =====================
+     A few soft peony petals drifting down, in the photograph's blush tones. Each petal is painted once
+     (cupped shape, pale edge, faint veins) into a small sprite; frames only move sprites around.
+     The loop sleeps whenever there is nothing to draw. */
+  var pc = $("#petals"), px = pc.getContext("2d"), PW, PH, pdpr, parts = [], petalsOn = false, want = 5, pRaf = 0;
+  var PCOL = [["#f6c9d1", "#e9a3b2"], ["#f8dade", "#eeb9c4"], ["#fbe9e6", "#f1cdd0"], ["#f3bccb", "#de8fa3"]];
+  var sprites = PCOL.map(function (c) {
+    var s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s; var g = cv.getContext("2d"); g.translate(s / 2, s / 2);
+    var path = new Path2D("M0 -26C15 -27 24 -10 18 6C13 19 5 27 0 27C-5 27 -13 19 -18 6C-24 -10 -15 -27 0 -26Z");
+    var gr = g.createRadialGradient(0, 18, 2, 0, 0, 30); gr.addColorStop(0, c[1]); gr.addColorStop(.55, c[0]); gr.addColorStop(1, "rgba(255,250,246,.9)");
+    g.fillStyle = gr; g.fill(path); g.strokeStyle = "rgba(170,80,100,.10)"; g.lineWidth = .8;
+    for (var v = -2; v <= 2; v++) { g.beginPath(); g.moveTo(0, 24); g.quadraticCurveTo(v * 6, 4, v * 8, -20); g.stroke(); }
+    return cv;
+  });
+  function sizePetals() { pdpr = Math.min(devicePixelRatio || 1, 2); PW = pc.width = Math.round(innerWidth * pdpr); PH = pc.height = Math.round(innerHeight * pdpr); want = innerWidth < 600 ? 4 : 7; }
+  sizePetals(); addEventListener("resize", sizePetals);
   function mk(burst) {
-    var s = rand(.7, 1.5) * pdpr * (innerWidth < 600 ? .9 : 1.1);
-    return { x: burst ? PW * rand(.3, .7) : rand(-.1, 1.1) * PW, y: burst ? PH * rand(.4, .7) : -20 * pdpr, s: s, vx: burst ? rand(-3, 3) * pdpr : rand(-.2, .6) * pdpr, vy: burst ? rand(-6, -2) * pdpr : rand(.5, 1.1) * pdpr,
-      b: !!burst, r: rand(0, 6.3), vr: rand(-.02, .02), fl: rand(0, 6.3), vf: rand(.02, .05), sw: rand(0, 6.3), c: PCOL[(Math.random() * PCOL.length) | 0], a: rand(.65, .95) };
+    var s = rand(.28, .5) * pdpr * (innerWidth < 600 ? .85 : 1);
+    return { x: burst ? PW * rand(.2, .8) : rand(-.05, 1.05) * PW, y: burst ? PH * rand(-.1, .25) : -30 * pdpr, s: s, vx: rand(-.15, .35) * pdpr, vy: rand(.35, .7) * pdpr,
+      r: rand(0, 6.3), vr: rand(-.008, .008), fl: rand(0, 6.3), vf: rand(.008, .02), sw: rand(0, 6.3), img: sprites[(Math.random() * sprites.length) | 0], a: rand(.7, .92) };
   }
-  function burst() { for (var i = 0; i < 46; i++) parts.push(mk(true)); }
+  function burst() { for (var i = 0; i < 9; i++) parts.push(mk(true)); wake(); }
   function petalLoop() {
-    px.clearRect(0, 0, PW, PH); var live = 0;
+    pRaf = 0; px.clearRect(0, 0, PW, PH);
     for (var i = parts.length - 1; i >= 0; i--) {
-      var p = parts[i]; p.sw += .015; p.fl += p.vf; p.r += p.vr;
-      if (p.b) { p.vy += .09 * pdpr; p.vx *= .985; if (p.vy > pdpr * 1.1) { p.b = false; p.vy = rand(.5, 1.1) * pdpr; p.vx = rand(-.2, .6) * pdpr; } }
-      p.x += p.vx + Math.sin(p.sw) * .4 * pdpr; p.y += p.vy;
-      if (p.y > PH + 30 || p.x > PW + 50 || p.x < -50) { parts.splice(i, 1); continue; }
-      if (!p.b) live++;
-      px.save(); px.globalAlpha = p.a; px.translate(p.x, p.y); px.rotate(p.r); px.scale(p.s * Math.cos(p.fl), p.s); px.fillStyle = p.c; px.fill(petal); px.restore();
+      var p = parts[i]; p.sw += .01; p.fl += p.vf; p.r += p.vr;
+      p.x += p.vx + Math.sin(p.sw) * .35 * pdpr; p.y += p.vy;
+      if (p.y > PH + 40 || p.x > PW + 60 || p.x < -60) { parts.splice(i, 1); continue; }
+      px.save(); px.globalAlpha = p.a; px.translate(p.x, p.y); px.rotate(p.r); px.scale(p.s * (.35 + .65 * Math.abs(Math.cos(p.fl))), p.s); px.drawImage(p.img, -32, -32); px.restore();
     }
-    if (petalsOn && live < want && Math.random() < .25) parts.push(mk(false));
-    requestAnimationFrame(petalLoop);
+    if (petalsOn && parts.length < want && Math.random() < .012) parts.push(mk(false));
+    if ((petalsOn || parts.length) && !document.hidden) pRaf = requestAnimationFrame(petalLoop);
   }
-  if (!reduce) requestAnimationFrame(petalLoop);
+  function wake() { if (!reduce && !pRaf) pRaf = requestAnimationFrame(petalLoop); }
+  document.addEventListener("visibilitychange", wake);
 
   /* ===================== SCROLL: parallax, dock, reveal ===================== */
   var par = $$("[data-p]"), ticking = false;
