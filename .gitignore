@@ -10,3 +10,4 @@ playwright-report/
 .claude/quality/.state/
 .claude/settings.local.json
 site/.demo-links.json
+.superpowers/sdd/
