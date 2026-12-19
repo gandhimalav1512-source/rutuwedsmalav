@@ -34,6 +34,10 @@
     { "id": "T-ICS-TIMEZONE", "when": ["src/app/api/calendar", "src/server/ics.ts"], "title": "Calendar files carry the venue time zone and only permitted events", "quote": "“Add to calendar” with a correct time-zone-aware .ics file and a Google Calendar option" },
     { "id": "T-MIDNIGHT-CROSSING", "when": ["src/server/schedule.ts", "src/server/ics.ts"], "title": "Events crossing midnight are handled in the venue's time zone", "quote": "handle events crossing midnight in the venue’s time zone" },
     { "id": "T-MESSAGE-FORMAT", "when": ["src/server/message.ts", "src/app/admin"], "title": "The share message puts the full link on its own line with no trailing punctuation", "quote": "Sample message for manual sharing, with the full link on its own line and no trailing punctuation" },
-    { "id": "T-ADMIN-DENIED-WITHOUT-HOST", "when": ["src/app/admin", "src/app/api/admin"], "title": "Every admin endpoint refuses anyone who is not an approved host with MFA", "quote": "Restrict every admin endpoint to approved hosts and protect their sign-in with MFA." }
+    { "id": "T-ADMIN-DENIED-WITHOUT-HOST", "when": ["src/app/admin", "src/app/api/admin"], "title": "Every admin endpoint refuses anyone who is not an approved host with MFA", "quote": "Restrict every admin endpoint to approved hosts and protect their sign-in with MFA." },
+    { "id": "T-TIER-INVITE-ONLY", "when": ["src/server/view.ts"], "title": "An invite-only invitation's response holds no story, guide or countdown", "quote": "If that column is no, you simply give them the invite" },
+    { "id": "T-TIER-FULL", "when": ["src/server/view.ts"], "title": "A full invitation's response holds the story, guide and countdown", "quote": "if that column is yes, you give them the whole spiel" },
+    { "id": "T-VISIT-ONLY-IF-VISITING", "when": ["src/server/view.ts"], "title": "A guest not marked as coming from outside receives no places plan", "quote": "we'll let you know if they are coming from outside" },
+    { "id": "T-SAVE-IMAGE-PERMITTED", "when": ["src/app/i/saveImage.ts"], "title": "The saved invitation image holds only the guest's own functions, and saving works without a share sheet", "quote": "Give them an option to save the invite as an image in their phone" }
   ]
 }

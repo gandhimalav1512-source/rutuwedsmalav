@@ -23,10 +23,12 @@ export const TEXT_EXT = new Set([
 ]);
 export const IMAGE_EXT = new Set(['.png', '.webp', '.avif', '.jpg', '.jpeg', '.gif', '.heic', '.svg']);
 
-// The six colours in the brief. Nothing else may be written as a colour in code.
+// The six colours in the brief, plus the muted gold Malav approved on 19 Dec 2026.
+// Nothing else may be written as a colour in code.
 export const PALETTE = {
   paper: 'fcf5e9', ink: '302638', cherry: 'e9abae',
   iris: '66518b', twilight: '343451', luminous: 'fffcf4',
+  gold: '86672f',
 };
 export const PALETTE_HEX = new Set(Object.values(PALETTE));
 export const PALETTE_RGB = new Set(Object.values(PALETTE).map(h => hexToRgb(h).join(',')));

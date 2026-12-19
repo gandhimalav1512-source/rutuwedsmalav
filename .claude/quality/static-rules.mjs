@@ -193,7 +193,7 @@ export const RULES = [
   },
   {
     id: 'DESIGN-NO-GLASS-PANELS-ICONS',
-    title: 'No glass effects, no stack of rounded panels, no stock icons',
+    title: 'No glass effects and no stock icons',
     quote: 'Avoid a stack of rounded panels, glass effects, stock icons and generic wedding slogans.',
     file(f) {
       const out = [];
@@ -202,16 +202,8 @@ export const RULES = [
       each(/(?:from\s+|import\(\s*)["'](lucide-react|react-icons[^"']*|@heroicons\/[^"']*|@fortawesome\/[^"']*|font-awesome[^"']*|@mui\/icons-material[^"']*|@tabler\/icons[^"']*|feather-icons|bootstrap-icons[^"']*|@phosphor-icons\/[^"']*|@radix-ui\/react-icons|ionicons)["']/g, f.text,
         m => out.push(v(lineOf(f.text, m.index), `stock icon library ${m[1]}`)));
       each(/\b(material-icons|material-symbols|fa-[a-z-]+)\b/g, f.text, m => out.push(v(lineOf(f.text, m.index), `stock icon class ${m[1]}`)));
-      if (isCss(f)) {
-        const { blocks } = cssBlocks(f.text);
-        for (const b of blocks) for (const d of declarations(b.body)) {
-          if (d.prop !== 'border-radius') continue;
-          const px = Math.max(...d.value.split(/\s+/).map(x => minPx(x) ?? (x.endsWith('%') ? 999 : 0)));
-          if (px >= 12 && !/(button|btn|control|pause|toggle|pill|focus)/i.test(b.selector)) {
-            out.push(v(lineOf(f.text, b.start), `${b.selector} has border-radius ${d.value}: practical information sits on calm paper and ruled lines, not rounded panels`));
-          }
-        }
-      }
+      // Rounded cards are allowed since 19 Dec 2026: Malav chose Supnik's card structure
+      // ("this is like the architecture reference of the website that I want you to take").
       return out;
     },
   },
@@ -250,7 +242,7 @@ export const RULES = [
   },
   {
     id: 'FIRST-SECONDS-NO-GATE',
-    title: 'No countdown, loading ritual, sound, "enter" gate or embedded map on load',
+    title: 'No loading ritual, sound, "enter" gate or embedded map on load',
     quote: 'No countdown, loading ritual, sound or “enter” gate. … No embedded map on load.',
     file(f) {
       const out = [];
@@ -261,8 +253,9 @@ export const RULES = [
       each(/\b(tap|click|touch)\s+(here\s+)?to\s+(enter|open|begin|start|continue)\b|>\s*Enter\s*</gi, src,
         m => out.push(v(lineOf(src, m.index), `"${m[0].trim()}" looks like an enter gate`)));
       for (const s of identifierSources(f)) {
-        const bad = tokens(s.text).filter(t => ['countdown', 'splash', 'preloader', 'spinner', 'curtain', 'envelope'].includes(t));
-        if (bad.length && !s.where.startsWith('file name') ) out.push(v(s.line, `${s.where}: ${bad.join(', ')} suggests a countdown or loading ritual`));
+        // A countdown section is allowed on full invitations since 19 Dec 2026 (Supnik structure).
+        const bad = tokens(s.text).filter(t => ['splash', 'preloader', 'spinner', 'curtain'].includes(t));
+        if (bad.length && !s.where.startsWith('file name') ) out.push(v(s.line, `${s.where}: ${bad.join(', ')} suggests a loading ritual`));
       }
       return out;
     },

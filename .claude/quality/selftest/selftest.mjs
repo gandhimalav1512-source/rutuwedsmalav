@@ -57,14 +57,13 @@ const bad = [
   ['DESIGN-MIN-SIZE', 'src/app/u.tsx', 'export const X = () => <p style={{ fontSize: 12 }} />;\n'],
   ['DESIGN-NO-GLASS-PANELS-ICONS', 'src/app/v.css', '.sheet { backdrop-filter: blur(4px); }\n'],
   ['DESIGN-NO-GLASS-PANELS-ICONS', 'src/app/w.tsx', 'import { MapPin } from "lucide-react";\nexport const X = MapPin;\n'],
-  ['DESIGN-NO-GLASS-PANELS-ICONS', 'src/app/x.css', '.event-card { border-radius: 16px; }\n'],
   ['COPY-NO-SLOGANS', 'src/app/y.tsx', 'export const X = () => <h2>Save the Date</h2>;\n'],
   ['COPY-NO-SLOGANS', 'content/story.json', '{"items":[{"status":"draft","text":"Happily ever after"}]}\n'],
   ['COPY-NO-INVENTED-RELATIONSHIPS', 'src/lib/greet.ts', 'export const greeting = "Dear Aunty";\n'],
   ['FIRST-SECONDS-NO-GATE', 'src/app/z.tsx', 'export const X = () => <audio src="/song.mp3" />;\n'],
   ['FIRST-SECONDS-NO-GATE', 'src/app/z2.tsx', 'export const X = () => <iframe src="/map" />;\n'],
   ['FIRST-SECONDS-NO-GATE', 'src/app/z3.tsx', 'export const X = () => <button>Tap to enter</button>;\n'],
-  ['FIRST-SECONDS-NO-GATE', 'src/app/z4.tsx', 'export const X = () => <div className="countdown" />;\n'],
+  ['FIRST-SECONDS-NO-GATE', 'src/app/z4.tsx', 'export const X = () => <div className="splash" />;\n'],
   ['GU-LANG', 'src/app/gu1.css', '.names-gu { letter-spacing: 0.1em; }\n'],
   ['GU-LANG', 'src/app/gu2.tsx', `export const X = () => <h1>${GU}</h1>;\n`],
   ['GU-LANG', 'src/app/gu3.tsx', 'export const letters = (s: string) => s.split("");\n'],
@@ -144,6 +143,8 @@ export default { async headers() { return [{ source: "/:path*", headers }]; } };
   'public/art/petal-1.webp': 'x',
   'public/art/cereus-outer.webp': 'x',
   'content/story.json': JSON.stringify({ items: [{ status: 'fixture', text: 'Sample passage for layout only.' }] }),
+  'src/app/card.css': '.event-card { border-radius: 28px; color: #86672F; }\n',
+  'src/app/c.tsx': 'export const C = () => <section data-testid="countdown" className="countdown" />;\n',
   'src/app/globals.css': `@font-face { font-family: "Noto Serif Gujarati"; font-weight: 500; src: url(/fonts/noto-serif-gujarati-500.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url(/fonts/cormorant-garamond-600.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Source Sans 3"; font-weight: 400; src: url(/fonts/source-sans-3-400.woff2) format("woff2"); font-display: swap; }

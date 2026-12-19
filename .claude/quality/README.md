@@ -12,6 +12,7 @@
 | Anyone pushes the invitation to `main` (going live) | The **launch** gate runs: everything must pass, nothing may be "not built yet", and every box in `SIGNOFF.md` must be ticked by you on github.com | Blocked if anything fails; if it passes, a person still has to approve |
 | Production deploy, DNS, database, messaging guests, GitHub merges | Asks first; production deploys also need the launch gate | Only with approval |
 | Updating the open sample address `rutuwedsmalav-invitation.vercel.app` (you agreed to it on 19 Dec 2026) | Allowed only as one plain `vercel deploy --prod` from `site/`, linked to that project, with `DATA_MODE=demo` (fictional guests). The file checks must pass. Domains, aliases and DNS still need the launch gate | Only with approval; never touches rutuwedsmalav.com |
+| Redesign, 19 Dec 2026 ("this is like the architecture reference of the website that I want you to take and build on it") | The gate now allows a countdown section, rounded cards and one muted gold accent (#86672F). It requires tests that invite-only guests get no story, guide or countdown, that only guests from outside Ahmedabad get the places plan, and that the saved image holds only the guest's own functions | Same as every other rule |
 
 ## Statuses
 
